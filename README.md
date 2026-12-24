@@ -18,3 +18,11 @@ Efter deploy, verifiera /healthz via LAN-origin och HTTPS via Cloudflare, plus a
 
 ### Teststatus
 `npm test`: validering av officiella länkar, ogiltiga värdnamn och kamerafel samt verklig avkodning av lokalt skapad QR-bild. `tests/browser.cjs` innehåller browserflödestester (installera Playwright och Chromium först, kör `node tests/browser.cjs`); browser- och Docker-runtimeverifikation krävs om miljön där appen byggs saknar dessa.
+
+## Godkänd Stitch-design
+UI följer Sounder QR Game Companion, [Stitch-projekt 11975768134671044225](https://stitch.google.com/projects/11975768134671044225?pli=1), hämtat 2026-12-24:
+- Hem: node_3877223859989221014. Ton-i-ton-mönster, Fredoka/DM Sans, orange böjd knappsektion och QR-illustration.
+- Kameraskanner: node_10835845821167474338. QR-ram, verklig kameraförhandsvisning, status, bildval och ficklampa där webbläsaren/enheten faktiskt stöder det. Ingen simulerad skanning.
+- Länk: node_911787438738377892; Ogiltig QR-kod: node_17224614419767588143; Kameraåtkomst nekad: node_6965788452925950897.
+- Signaturskärmen node_5781998475765823970 används som visuell referens för kortets redo-läge. Uppspelning, paus, laddning eller tidsindikator visas inte som om den kontrollerades av detta verktyg: användaren öppnar Sounders officiella spelare för ljudet.
+- Fredoka och DM Sans är lokala WOFF-fonter med medföljande SIL Open Font License. Inga externa font-, ikon- eller JavaScript-tjänster.

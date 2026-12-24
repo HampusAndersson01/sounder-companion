@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#11131a">
+  <meta name="theme-color" content="#292A2D">
   <meta name="referrer" content="no-referrer">
   <meta name="description" content="En enkel, lokal QR-läsare för Sounder-kort.">
   <title>QR-spelaren</title>
@@ -13,47 +13,108 @@
   <script type="module" src="/app.js"></script>
 </head>
 <body>
-  <main>
-    <header>
-      <span class="brand"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 17V5l11-2v12M9 17a3.5 3.5 0 1 1-3.5-3.5H9m11 1.5a3.5 3.5 0 1 1-3.5-3.5H20"/></svg></span>
-      <span>QR-spelaren</span>
-      <span class="badge">Sounder</span>
-    </header>
+  <main class="app">
     <section id="home" class="screen" aria-labelledby="home-title">
-      <div class="artwork" aria-hidden="true"><div class="disc"><svg viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M30 14H14v16m36-16h16v16M14 50v16h16m36-16v16H50"/><path d="M27 27h11v11H27zm16 0h10v10H43zM27 43h10v10H27zm16 2h10v8M10 40h60" stroke-width="3"/></svg></div></div>
-      <div class="intro"><h1 id="home-title">Skanna ett kort.</h1><p>Öppna kortets originalspelare direkt, utan att behöva skriva av koden.</p></div>
-      <button class="primary" data-action="scan">Skanna QR-kod</button>
-      <div class="actions"><button class="secondary" data-action="photo">Välj bild</button><button class="secondary" data-action="manual">Klistra in länk</button></div>
+      <div class="stage">
+        <header class="top center"><span class="wordmark"><span class="brand"><svg aria-hidden="true"><use href="/icons.svg#brand"/></svg></span>QR-spelaren</span></header>
+        <div class="centerpiece">
+          <div class="qr-art" aria-hidden="true"><svg width="112" height="112" viewBox="0 0 112 112" fill="none">
+            <g stroke="#FF581F" stroke-width="6" stroke-linecap="round"><path d="M16 34V22C16 18.686 18.686 16 22 16H34M78 16H90C93.314 16 96 18.686 96 22V34M96 78V90C96 93.314 93.314 96 90 96H78M34 96H22C18.686 96 16 93.314 16 90V78"/></g>
+            <g fill="#F8F8F5"><rect x="30" y="30" width="18" height="18" rx="4"/><rect x="64" y="30" width="18" height="18" rx="4"/><rect x="30" y="64" width="18" height="18" rx="4"/></g>
+            <g fill="#292A2D"><rect x="35" y="35" width="8" height="8" rx="2"/><rect x="69" y="35" width="8" height="8" rx="2"/><rect x="35" y="69" width="8" height="8" rx="2"/></g>
+            <g fill="#FF581F"><rect x="62" y="68" width="4" height="10" rx="2"/><rect x="70" y="62" width="4" height="20" rx="2"/><rect x="78" y="66" width="4" height="14" rx="2"/><rect x="22" y="54" width="68" height="4" rx="2"/></g>
+          </svg></div>
+          <div class="intro"><h1 id="home-title">Skanna ett kort</h1><p>Kan du placera ljudet?</p></div>
+          <p id="global-status" class="notice" role="status" hidden></p>
+        </div>
+      </div>
+      <div class="dock"><div class="dock-inner">
+        <button class="primary" data-action="scan"><svg aria-hidden="true"><use href="/icons.svg#qr"/></svg>Skanna QR-kod</button>
+        <button class="subtle" data-action="manual">Använd en länk i stället</button>
+        <button class="subtle quiet" data-action="photo"><svg aria-hidden="true"><use href="/icons.svg#photo"/></svg>Välj bild</button>
+        <p class="privacy">Fristående QR-hjälpmedel · Kamerabilder stannar på din enhet.</p>
+      </div></div>
     </section>
-    <section id="scan" class="screen" hidden aria-labelledby="scan-title">
-      <div class="intro"><h1 id="scan-title">Rikta kameran.</h1><p>Håll hela QR-koden innanför ramen.</p></div>
-      <div class="viewfinder"><video id="camera" autoplay muted playsinline aria-label="Kameraförhandsvisning"></video><div class="target" aria-hidden="true"></div></div>
-      <p class="notice" role="status" id="scan-status">Aktiverar kameran…</p>
-      <button class="primary" data-action="scan" id="retry" hidden>Försök igen</button>
-      <div class="actions"><button class="secondary" data-action="photo">Välj bild</button><button class="secondary" data-action="manual">Klistra in länk</button></div>
-      <button class="subtle" data-action="home">Tillbaka</button>
+    <section id="scan" class="screen camera-screen" hidden aria-labelledby="scan-title">
+      <header class="top camera-controls"><button class="icon-button" data-action="home" aria-label="Stäng kamera"><svg aria-hidden="true"><use href="/icons.svg#close"/></svg></button><span class="wordmark camera-badge"><span class="status-dot"></span><span id="scan-badge">Söker QR-kod</span></span><button class="icon-button" id="torch" type="button" aria-label="Ficklampa" aria-pressed="false" disabled title="Ficklampa stöds inte av den här kameran"><svg aria-hidden="true"><use href="/icons.svg#torch"/></svg></button></header>
+      <div class="camera-content">
+        <div class="viewfinder">
+          <video id="camera" autoplay muted playsinline aria-label="Kameraförhandsvisning"></video>
+          <div class="target" aria-hidden="true"><i></i><i></i><i></i><i></i><span></span></div>
+        </div>
+        <div class="intro"><h1 class="headline" id="scan-title">Placera QR-koden i ramen</h1><p role="status" id="scan-status">Aktiverar kameran…</p></div>
+      </div>
+      <div class="camera-actions">
+        <button class="orange" data-action="scan" id="retry" hidden><svg aria-hidden="true"><use href="/icons.svg#refresh"/></svg>Försök igen</button>
+        <button class="orange" data-action="photo"><svg aria-hidden="true"><use href="/icons.svg#photo"/></svg>Välj bild av kortet</button>
+        <button class="subtle" data-action="manual">Använd en länk i stället</button>
+        <button class="subtle" data-action="home">Tillbaka</button>
+      </div>
     </section>
     <section id="manual" class="screen" hidden aria-labelledby="manual-title">
-      <div class="intro"><h1 id="manual-title">Använd en länk.</h1><p>Klistra in adressen från ditt Sounder-kort.</p></div>
-      <form id="link-form">
-        <label for="link">Länk till kortet</label>
-        <input id="link" type="url" required autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="url" placeholder="https://game.sounder.se/v/…">
-        <button class="primary" type="submit">Kontrollera länk</button>
-      </form>
-      <p class="notice" role="status" id="manual-status"></p>
-      <button class="secondary" data-action="scan">Skanna QR-kod</button>
-      <button class="subtle" data-action="home">Tillbaka</button>
+      <div class="stage">
+        <header class="top"><button class="icon-button" data-action="home" aria-label="Tillbaka"><svg aria-hidden="true"><use href="/icons.svg#back"/></svg></button><span class="wordmark compact"><span class="brand"><svg aria-hidden="true"><use href="/icons.svg#brand"/></svg></span>QR-spelaren</span><span class="spacer" aria-hidden="true"></span></header>
+        <div class="centerpiece form-content">
+          <div class="link-art" aria-hidden="true"><svg><use href="/icons.svg#link"/></svg></div>
+          <div class="intro"><h1 class="headline" id="manual-title">Använd en länk</h1><p>Klistra in länken från kortet och öppna Sounders officiella spelare när ni är redo.</p></div>
+          <form id="link-form">
+            <label for="link">Länk till kortet</label>
+            <div class="input-shell"><svg aria-hidden="true"><use href="/icons.svg#link"/></svg><input id="link" type="url" required autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="url" aria-describedby="link-hint manual-status" placeholder="https://game.sounder.se/v/…"></div>
+            <p class="hint" id="link-hint">Stöder standardlänkar från spelkort.</p>
+            <p class="notice" role="status" id="manual-status"></p>
+          </form>
+        </div>
+      </div>
+      <div class="dock"><div class="dock-inner">
+        <button class="primary" type="submit" form="link-form"><svg aria-hidden="true"><use href="/icons.svg#link"/></svg>Kontrollera länk</button>
+        <button class="subtle" data-action="scan">Skanna QR-kod i stället</button>
+      </div></div>
     </section>
     <section id="ready" class="screen" hidden aria-labelledby="ready-title">
-      <div class="artwork success" aria-hidden="true"><div class="disc"><svg viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="m22 42 13 13 24-27"/></svg></div></div>
-      <div class="intro"><p class="label">KORTET ÄR REDO</p><h1 id="ready-title">Dags att gissa.</h1><p>Kortet är skannat. Öppna den officiella Sounder-spelaren när ni vill börja.</p></div>
-      <a id="open-card" class="primary" target="_blank" rel="noopener noreferrer">Öppna Sounder</a>
-      <button class="secondary" data-action="scan">Skanna nästa kort</button>
-      <button class="subtle" data-action="home">Till startsidan</button>
+      <div class="stage">
+        <header class="top"><button class="wordmark compact" data-action="home"><span class="brand"><svg aria-hidden="true"><use href="/icons.svg#brand"/></svg></span>QR-spelaren</button><span class="small-badge">Kort skannat</span></header>
+        <div class="centerpiece">
+          <div class="signature-disc" aria-hidden="true"><svg width="120" height="120" viewBox="0 0 120 120"><g fill="#292A2D"><rect x="18" y="42" width="12" height="36" rx="6"/><rect x="36" y="24" width="12" height="72" rx="6"/><rect x="54" y="14" width="12" height="92" rx="6"/><rect x="72" y="28" width="12" height="64" rx="6"/><rect x="90" y="40" width="12" height="40" rx="6"/></g></svg></div>
+          <div class="intro"><h1 id="ready-title">Dags att gissa</h1><p>Kortet är redo. Ljudet öppnas via den officiella Sounder-spelaren.</p></div>
+          <a id="open-card" class="external-button" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="/icons.svg#external"/></svg>Öppna Sounder</a>
+          <p class="hint">Spelaren öppnas i en ny flik.</p>
+        </div>
+      </div>
+      <div class="dock"><div class="dock-inner">
+        <button class="primary" data-action="scan"><svg aria-hidden="true"><use href="/icons.svg#qr"/></svg>Skanna nästa kort</button>
+        <button class="subtle" data-action="home">Till startsidan</button>
+      </div></div>
     </section>
-    <p id="global-status" class="notice" role="status" hidden></p>
+    <section id="invalid" class="screen" hidden aria-labelledby="invalid-title">
+      <div class="stage">
+        <header class="top center"><button class="wordmark compact" data-action="home"><span class="brand"><svg aria-hidden="true"><use href="/icons.svg#brand"/></svg></span>QR-spelaren</button></header>
+        <div class="centerpiece">
+          <div class="error-disc" aria-hidden="true"><svg><use href="/icons.svg#qr"/></svg></div>
+          <div class="intro"><h1 id="invalid-title" class="headline">Ogiltig QR-kod</h1><p id="invalid-status" role="status">Den här koden innehåller ingen giltig Sounder-länk. Prova att skanna ett annat kort.</p></div>
+        </div>
+      </div>
+      <div class="dock"><div class="dock-inner">
+        <button class="primary" data-action="scan"><svg aria-hidden="true"><use href="/icons.svg#qr"/></svg>Skanna igen</button>
+        <button class="subtle" data-action="manual">Använd en länk i stället</button>
+        <button class="subtle quiet" data-action="photo">Välj bild</button>
+      </div></div>
+    </section>
+    <section id="denied" class="screen" hidden aria-labelledby="denied-title">
+      <div class="stage">
+        <header class="top center"><button class="wordmark compact" data-action="home"><span class="brand"><svg aria-hidden="true"><use href="/icons.svg#brand"/></svg></span>QR-spelaren</button></header>
+        <div class="centerpiece">
+          <div class="error-disc" aria-hidden="true"><svg><use href="/icons.svg#camera-off"/></svg></div>
+          <div class="intro"><h1 id="denied-title" class="headline">Kameraåtkomst nekad</h1><p id="denied-status" role="status">Kameran behövs för att läsa QR-koder på spelkorten.</p></div>
+          <article class="help-card"><h2 id="camera-help-title">Så här tillåter du kamera</h2><p id="camera-help-copy">Öppna webbläsarens webbplatsinställningar, välj Kamera och ändra till Tillåt.</p></article>
+        </div>
+      </div>
+      <div class="dock"><div class="dock-inner">
+        <button class="primary" data-action="scan"><svg aria-hidden="true"><use href="/icons.svg#refresh"/></svg>Försök igen</button>
+        <button class="subtle" data-action="manual">Använd en länk i stället</button>
+        <button class="subtle quiet" data-action="photo">Välj bild</button>
+      </div></div>
+    </section>
     <input id="photo-input" type="file" accept="image/*" hidden>
-    <footer><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg> Kamerabilder stannar i din enhet. Fristående QR-hjälpmedel.</footer>
   </main>
 </body>
 </html>
