@@ -7,7 +7,8 @@ const path=require('node:path');
   const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml'};
   const root=path.join(__dirname,'..','public');
   const server=http.createServer((req,res)=>{
-    const f=path.join(root,req.url==='/'?'index.html':req.url.replace(/^\//,''));
+    const pathname=new URL(req.url,'http://localhost').pathname;
+    const f=path.join(root,pathname==='/'?'index.html':pathname.replace(/^\//,''));
     if(!f.startsWith(root)||!fs.existsSync(f)){res.writeHead(404);res.end();return}
     res.writeHead(200,{'content-type':mime[path.extname(f)]||'text/plain'});res.end(fs.readFileSync(f))
   });

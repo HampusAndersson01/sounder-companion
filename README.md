@@ -57,7 +57,7 @@ SOUNDER_PORT=8080 docker compose up -d --build
 
 By default, the service binds to loopback. Set `SOUNDER_BIND_IP` and `SOUNDER_PORT` explicitly when exposing it through an HTTPS reverse proxy or tunnel. Port 0 allows Docker to select an available port for an initial local test. For a permanent route, reserve a stable port and configure the proxy to forward to that address. Verify `/healthz` and the public HTTPS entry point after deployment.
 
-Coolify can deploy the Compose file from this repository. For installations without repository access, `compose.inline.yaml` contains an equivalent compressed bundle of the static assets and Nginx configuration. Rebuild that bundle whenever public assets change.
+Coolify can deploy the Compose file from this repository. For installations without repository access, `compose.inline.yaml` contains an equivalent compressed bundle of the static assets and Nginx configuration. Rebuild that bundle whenever public assets change. When releasing frontend changes, bump the shared asset version query in the HTML entry points and module imports to invalidate cached responses.
 
 ## Third-party notices
 

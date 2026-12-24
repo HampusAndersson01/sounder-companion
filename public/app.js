@@ -1,6 +1,6 @@
-import {validateCard,cameraErrorKey} from './core.js';
+import {validateCard,cameraErrorKey} from './core.js?v=20261224-2';
 
-import {chooseLanguage, translate} from './i18n.js';
+import {chooseLanguage, translate} from './i18n.js?v=20261224-2';
 
 const $ = id => document.getElementById(id);
 let savedLanguage;
