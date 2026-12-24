@@ -8,16 +8,26 @@
   <meta name="description" data-i18n-content="description" content="En enkel, lokal QR-läsare för Sounder-kort.">
   <title data-i18n="brand">QR-spelaren</title>
   <link rel="icon" type="image/svg+xml" href="/icon.svg">
-  <link rel="stylesheet" href="/style.css?v=20261224-2">
+  <link rel="stylesheet" href="/style.css?v=20261224-3">
   <script defer src="/jsqr.js"></script>
-  <script type="module" src="/app.js?v=20261224-2"></script>
+  <script type="module" src="/app.js?v=20261224-3"></script>
 </head>
 <body>
   <main class="app">
     <nav class="language-bar" aria-label="Språk" data-i18n-aria-label="language">
-      <div class="language-switch">
-        <button type="button" lang="sv" data-language="sv" aria-label="Svenska" aria-pressed="true">SV</button>
-        <button type="button" lang="en" data-language="en" aria-label="English" aria-pressed="false">EN</button>
+      <div class="language-switch" id="language-switch">
+        <svg class="flag-defs" width="0" height="0" aria-hidden="true" focusable="false">
+          <symbol id="flag-sv" viewBox="0 0 32 22"><rect width="32" height="22" fill="#006AA7"/><path fill="#FECC02" d="M10 0h4v22h-4zM0 9h32v4H0z"/></symbol>
+          <symbol id="flag-en" viewBox="0 0 32 22"><rect width="32" height="22" fill="#012169"/><path stroke="#fff" stroke-width="5" d="m0 0 32 22M32 0 0 22"/><path stroke="#C8102E" stroke-width="2" d="m0 0 32 22M32 0 0 22"/><path stroke="#fff" stroke-width="8" d="M16 0v22M0 11h32"/><path stroke="#C8102E" stroke-width="4" d="M16 0v22M0 11h32"/></symbol>
+        </svg>
+        <button type="button" class="language-trigger" id="language-trigger" aria-label="Språk: Svenska" aria-expanded="false" aria-controls="language-options">
+          <svg class="flag" aria-hidden="true"><use id="current-flag" href="#flag-sv"/></svg>
+          <svg class="language-chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m5 7.5 5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="language-options" id="language-options" role="group" aria-label="Språk" data-i18n-aria-label="language" hidden>
+          <button type="button" lang="sv" data-language="sv" aria-label="Svenska" aria-pressed="true"><svg class="flag" aria-hidden="true"><use href="#flag-sv"/></svg></button>
+          <button type="button" lang="en" data-language="en" aria-label="English" aria-pressed="false"><svg class="flag" aria-hidden="true"><use href="#flag-en"/></svg></button>
+        </div>
       </div>
     </nav>
     <section id="home" class="screen" aria-labelledby="home-title">

@@ -16,7 +16,7 @@ I built this companion to make the card-scanning part of the game quicker and mo
 - Decode QR codes from a saved image or paste a card link instead.
 - Validate links against the official Sounder card URL format before opening them.
 - Keep the interface free from answer metadata: the companion does not retrieve the answer or media.
-- Switch between English and Swedish on any screen. The first supported browser language is selected by default, with Swedish as the fallback; your preference stays on your device.
+- Switch between English and Swedish on any screen using the top-right flag selector. The first supported browser language is selected by default, with Swedish as the fallback; your preference stays on your device.
 - In-device QR decoding, clear error messages, and no accounts, analytics or image uploads.
 - Open the official player in a new tab when ready; return to the companion for the next card.
 
