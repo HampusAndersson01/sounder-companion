@@ -1,4 +1,4 @@
-import {translate} from './i18n.js';
+import {translate} from './i18n.js?v=20261224-2';
 
 /** Accept only actual HTTPS Sounder card URLs; remove tracking and fragments. */
 export function validateCard(raw) {

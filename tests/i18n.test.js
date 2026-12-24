@@ -30,3 +30,19 @@ test('camera error categories are available in English and Swedish',()=>{
     assert.match(cameraError(error,'sv'),/bild/i);
   }
 });
+
+test('versioned document entry points and module dependencies use the same release token',()=>{
+  const read=name=>readFileSync(new URL('../public/'+name,import.meta.url),'utf8');
+  const html=read('index.html');
+  const version=html.match(/src="\/app\.js\?v=([^"]+)"/)?.[1];
+  assert.ok(version);
+  assert.ok(html.includes('/style.css?v='+version+'"'));
+  for(const name of ['app.js','core.js']) {
+    const deps=[...read(name).matchAll(/from '\.\/([^'?]+)(?:\?v=([^']+))?'/g)];
+    assert.ok(deps.length,name);
+    for(const [,path,token] of deps) {
+      assert.equal(token,version,name+' imports '+path);
+      assert.ok(read(path));
+    }
+  }
+});
