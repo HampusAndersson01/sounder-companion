@@ -1,0 +1,56 @@
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const http=require('node:http');
+const fs=require('node:fs');
+const path=require('node:path');
+(async()=>{
+  const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml'};
+  const root=path.join(__dirname,'..','public');
+  const server=http.createServer((req,res)=>{
+    const f=path.join(root,req.url==='/'?'index.html':req.url.replace(/^\//,''));
+    if(!f.startsWith(root)||!fs.existsSync(f)){res.writeHead(404);res.end();return}
+    res.writeHead(200,{'content-type':mime[path.extname(f)]||'text/plain'});res.end(fs.readFileSync(f))
+  });
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  let browser;
+  try {
+    browser=await chromium.launch({...(process.env.CHROMIUM ? {executablePath:process.env.CHROMIUM}:{}),args:['--no-sandbox']});
+    const origin='http://127.0.0.1:'+server.address().port;
+    const external=[];
+    const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:1});
+    await context.route('**/*',route=>{if(!route.request().url().startsWith(origin)){external.push(route.request().url());route.abort()}else route.continue()});
+    const page=await context.newPage();
+    await page.goto(origin);
+    await page.getByRole('button',{name:'Klistra in länk'}).click();
+    await page.getByLabel('Länk till kortet').fill('https://evil.example/v/ftfoy');
+    await page.getByRole('button',{name:'Kontrollera länk'}).click();
+    await page.getByText('Ange en giltig HTTPS-länk',{exact:false}).waitFor();
+    await page.getByLabel('Länk till kortet').fill('https://game.sounder.se/v/ftfoy?utm_source=x');
+    await page.getByRole('button',{name:'Kontrollera länk'}).click();
+    await page.getByText('Dags att gissa.').waitFor();
+    assert.equal(await page.locator('#open-card').getAttribute('href'),'https://game.sounder.se/v/ftfoy');
+    assert.equal(await page.locator('iframe,audio').count(),0);
+    await page.getByRole('button',{name:'Till startsidan'}).click();
+    await page.locator('#photo-input').setInputFiles(path.join(__dirname,'fixtures','blank.png'));
+    await page.getByText('Ingen giltig Sounder-kod',{exact:false}).waitFor();
+    await page.locator('#photo-input').setInputFiles(path.join(__dirname,'fixtures','card.png'));
+    await page.getByText('Dags att gissa.').waitFor();
+    assert.equal(await page.locator('#open-card').getAttribute('href'),'https://game.sounder.se/v/ftfoy');
+    await page.getByRole('button',{name:'Skanna nästa kort'}).click();
+    await page.locator('#retry').waitFor();
+    assert.match(await page.locator('#scan-status').textContent(),/Kameran|kamera/);
+    await page.getByRole('button',{name:'Tillbaka'}).click();
+    for(const [w,h] of [[320,568],[360,800],[390,844],[768,1024],[1440,900]]){
+      await page.setViewportSize({width:w,height:h});
+      const result=await page.evaluate(()=>({w:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,cta:document.querySelector('#home button.primary').getBoundingClientRect().bottom}));
+      assert.equal(result.scroll,result.w,w+' horizontal scroll');
+      assert.ok(result.cta<=h,w+' CTA below fold '+result.cta);
+    }
+    await page.setViewportSize({width:390,height:844});
+    await page.screenshot({path:'/tmp/sounder-mobile.png',fullPage:true});
+    await page.setViewportSize({width:1440,height:900});
+    await page.screenshot({path:'/tmp/sounder-desktop.png',fullPage:true});
+    assert.deepEqual(external,[]);
+    console.log('PASS: manual valid/invalid URLs; actual local QR photo decoding; invalid photo; camera unavailable path; reset; 5 viewports; no external requests or embedded audio');
+  }finally{if(browser)await browser.close();server.close()}
+})().catch(err=>{console.error(err);process.exitCode=1});

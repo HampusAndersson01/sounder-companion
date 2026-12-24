@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#11131a">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="En enkel, lokal QR-läsare för Sounder-kort.">
+  <title>QR-spelaren</title>
+  <link rel="icon" type="image/svg+xml" href="/icon.svg">
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/jsqr.js"></script>
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <span class="brand"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 17V5l11-2v12M9 17a3.5 3.5 0 1 1-3.5-3.5H9m11 1.5a3.5 3.5 0 1 1-3.5-3.5H20"/></svg></span>
+      <span>QR-spelaren</span>
+      <span class="badge">Sounder</span>
+    </header>
+    <section id="home" class="screen" aria-labelledby="home-title">
+      <div class="artwork" aria-hidden="true"><div class="disc"><svg viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M30 14H14v16m36-16h16v16M14 50v16h16m36-16v16H50"/><path d="M27 27h11v11H27zm16 0h10v10H43zM27 43h10v10H27zm16 2h10v8M10 40h60" stroke-width="3"/></svg></div></div>
+      <div class="intro"><h1 id="home-title">Skanna ett kort.</h1><p>Öppna kortets originalspelare direkt, utan att behöva skriva av koden.</p></div>
+      <button class="primary" data-action="scan">Skanna QR-kod</button>
+      <div class="actions"><button class="secondary" data-action="photo">Välj bild</button><button class="secondary" data-action="manual">Klistra in länk</button></div>
+    </section>
+    <section id="scan" class="screen" hidden aria-labelledby="scan-title">
+      <div class="intro"><h1 id="scan-title">Rikta kameran.</h1><p>Håll hela QR-koden innanför ramen.</p></div>
+      <div class="viewfinder"><video id="camera" autoplay muted playsinline aria-label="Kameraförhandsvisning"></video><div class="target" aria-hidden="true"></div></div>
+      <p class="notice" role="status" id="scan-status">Aktiverar kameran…</p>
+      <button class="primary" data-action="scan" id="retry" hidden>Försök igen</button>
+      <div class="actions"><button class="secondary" data-action="photo">Välj bild</button><button class="secondary" data-action="manual">Klistra in länk</button></div>
+      <button class="subtle" data-action="home">Tillbaka</button>
+    </section>
+    <section id="manual" class="screen" hidden aria-labelledby="manual-title">
+      <div class="intro"><h1 id="manual-title">Använd en länk.</h1><p>Klistra in adressen från ditt Sounder-kort.</p></div>
+      <form id="link-form">
+        <label for="link">Länk till kortet</label>
+        <input id="link" type="url" required autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="url" placeholder="https://game.sounder.se/v/…">
+        <button class="primary" type="submit">Kontrollera länk</button>
+      </form>
+      <p class="notice" role="status" id="manual-status"></p>
+      <button class="secondary" data-action="scan">Skanna QR-kod</button>
+      <button class="subtle" data-action="home">Tillbaka</button>
+    </section>
+    <section id="ready" class="screen" hidden aria-labelledby="ready-title">
+      <div class="artwork success" aria-hidden="true"><div class="disc"><svg viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="m22 42 13 13 24-27"/></svg></div></div>
+      <div class="intro"><p class="label">KORTET ÄR REDO</p><h1 id="ready-title">Dags att gissa.</h1><p>Kortet är skannat. Öppna den officiella Sounder-spelaren när ni vill börja.</p></div>
+      <a id="open-card" class="primary" target="_blank" rel="noopener noreferrer">Öppna Sounder</a>
+      <button class="secondary" data-action="scan">Skanna nästa kort</button>
+      <button class="subtle" data-action="home">Till startsidan</button>
+    </section>
+    <p id="global-status" class="notice" role="status" hidden></p>
+    <input id="photo-input" type="file" accept="image/*" hidden>
+    <footer><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg> Kamerabilder stannar i din enhet. Fristående QR-hjälpmedel.</footer>
+  </main>
+</body>
+</html>
