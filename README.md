@@ -30,7 +30,7 @@ The container is read-only, runs without additional capabilities or privileges, 
 
 ## Run locally
 
-Requires Node.js for the tests. For local development, Python provides a convenient static server.
+These instructions are for authorized installations. Requires Node.js for the tests. For local development, Python provides a convenient static server.
 
 ```sh
 npm test
@@ -49,7 +49,7 @@ node tests/browser.cjs
 
 ## Deploy
 
-Build using Docker Compose:
+For authorized deployments, build using Docker Compose:
 
 ```sh
 SOUNDER_PORT=8080 docker compose up -d --build
@@ -64,4 +64,8 @@ Coolify can deploy the Compose file from this repository. For installations with
 - jsQR, MIT license: [public/jsQR.LICENSE](public/jsQR.LICENSE).
 - Fredoka and DM Sans, SIL Open Font License: [Fredoka](public/fonts/LICENSE-Fredoka.txt) and [DM Sans](public/fonts/LICENSE-DMSans.txt).
 
-No Sounder recordings, external player code or copyrighted music are included. Sounder is the property of its respective rights holders. Third-party licenses apply to their respective components. No first-party open-source license has been selected.
+No Sounder recordings, external player code or copyrighted music are included. Sounder is the property of its respective rights holders. Third-party licenses apply to their respective components. 
+
+## License
+
+Original project material is proprietary (all rights reserved). See [LICENSE](LICENSE). For commercial licensing or other permissions, contact kontakt@hawebbyra.se. Third-party licenses remain unchanged.
