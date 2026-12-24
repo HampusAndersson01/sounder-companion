@@ -1,6 +1,6 @@
-import {validateCard,cameraErrorKey} from './core.js?v=20261224-2';
+import {validateCard,cameraErrorKey} from './core.js?v=20261224-3';
 
-import {chooseLanguage, translate} from './i18n.js?v=20261224-2';
+import {chooseLanguage, translate} from './i18n.js?v=20261224-3';
 
 const $ = id => document.getElementById(id);
 let savedLanguage;
@@ -25,9 +25,46 @@ function applyLanguage(next, persist = false) {
       element.setAttribute(attribute,translate(element.getAttribute('data-i18n-'+attribute),language));
   }
   for (const button of document.querySelectorAll('[data-language]')) button.setAttribute('aria-pressed',String(button.dataset.language===language));
+  $('current-flag').setAttribute('href','#flag-'+language);
+  $('language-trigger').setAttribute('aria-label',translate('languageCurrent',language));
   if (persist) { try { localStorage.setItem('sounder-language',language); } catch {} }
 }
-for (const button of document.querySelectorAll('[data-language]')) button.addEventListener('click',()=>applyLanguage(button.dataset.language,true));
+const languageTrigger = $('language-trigger');
+const languageOptions = $('language-options');
+const languageButtons = [...languageOptions.querySelectorAll('[data-language]')];
+function closeLanguage(restoreFocus = false) {
+  languageOptions.hidden = true;
+  languageTrigger.setAttribute('aria-expanded','false');
+  if (restoreFocus) languageTrigger.focus({preventScroll:true});
+}
+function openLanguage() {
+  languageOptions.hidden = false;
+  languageTrigger.setAttribute('aria-expanded','true');
+  languageButtons.find(button=>button.dataset.language===language)?.focus({preventScroll:true});
+}
+languageTrigger.addEventListener('click',()=>languageOptions.hidden ? openLanguage() : closeLanguage(true));
+for (const button of languageButtons) button.addEventListener('click',()=>{
+  applyLanguage(button.dataset.language,true);
+  closeLanguage(true);
+});
+$('language-switch').addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&!languageOptions.hidden){event.preventDefault();closeLanguage(true);return;}
+  if(event.target===languageTrigger&&['ArrowDown','ArrowUp'].includes(event.key)){
+    event.preventDefault();openLanguage();return;
+  }
+  if(!languageOptions.hidden&&['ArrowDown','ArrowUp','Home','End'].includes(event.key)){
+    event.preventDefault();
+    const index=languageButtons.indexOf(document.activeElement);
+    const next=event.key==='Home'?0:event.key==='End'?languageButtons.length-1:(index+(event.key==='ArrowDown'?1:-1)+languageButtons.length)%languageButtons.length;
+    languageButtons[next].focus({preventScroll:true});
+  }
+});
+$('language-switch').addEventListener('focusout',event=>{
+  if(event.relatedTarget&&!$('language-switch').contains(event.relatedTarget))closeLanguage();
+});
+document.addEventListener('pointerdown',event=>{
+  if(!$('language-switch').contains(event.target))closeLanguage();
+});
 applyLanguage(language);
 const video = $('camera');
 const canvas = document.createElement('canvas');
@@ -50,6 +87,7 @@ function setStatus(id,text,error=false) {
   if(id==='global-status') box.hidden=!text;
 }
 function panel(id) {
+  closeLanguage();
   photoEpoch++; activeScreen=id;
   for(const s of document.querySelectorAll('.screen'))s.hidden=s.id!==id;
   if(id!=='scan')stopCamera();

@@ -46,3 +46,15 @@ test('versioned document entry points and module dependencies use the same relea
     }
   }
 });
+
+test('flag disclosure has localized accessible names, choices, and initial collapsed state',()=>{
+  const html=readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
+  assert.match(html,/id="language-trigger"[^>]+aria-expanded="false"[^>]+aria-controls="language-options"/);
+  assert.match(html,/id="language-options"[^>]+hidden/);
+  assert.match(html,/data-language="sv" aria-label="Svenska"/);
+  assert.match(html,/data-language="en" aria-label="English"/);
+  assert.match(html,/id="flag-sv"/);
+  assert.match(html,/id="flag-en"/);
+  assert.equal(translate('languageCurrent','sv'),'Språk: Svenska');
+  assert.equal(translate('languageCurrent','en'),'Language: English');
+});

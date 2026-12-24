@@ -58,7 +58,8 @@ export const messages = {
     "cameraNotFound": "Ingen kamera hittades. Välj en bild eller klistra in en länk.",
     "cameraBusy": "Kameran är upptagen eller kunde inte starta. Försök igen eller välj en bild.",
     "cameraOther": "Kameran kunde inte starta. Försök igen eller använd en bild.",
-    "language": "Språk"
+    "language": "Språk",
+    "languageCurrent": "Språk: Svenska"
   },
   "en": {
     "brand": "QR Player",
@@ -119,7 +120,8 @@ export const messages = {
     "cameraNotFound": "No camera found. Choose an image or paste a link.",
     "cameraBusy": "The camera is busy or could not start. Try again or choose an image.",
     "cameraOther": "Could not start the camera. Try again or use an image.",
-    "language": "Language"
+    "language": "Language",
+    "languageCurrent": "Language: English"
   }
 };
 
