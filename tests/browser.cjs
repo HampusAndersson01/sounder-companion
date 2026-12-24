@@ -17,10 +17,25 @@ const path=require('node:path');
     browser=await chromium.launch({...(process.env.CHROMIUM ? {executablePath:process.env.CHROMIUM}:{}),args:['--no-sandbox']});
     const origin='http://127.0.0.1:'+server.address().port;
     const external=[];
-    const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:1});
+    const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:1,locale:'sv-SE'});
     await context.route('**/*',route=>{if(!route.request().url().startsWith(origin)){external.push(route.request().url());route.abort()}else route.continue()});
     const page=await context.newPage();
     await page.goto(origin);
+    assert.equal(await page.locator('html').getAttribute('lang'),'sv');
+    await page.getByRole('button',{name:'English'}).click();
+    await page.getByRole('heading',{name:'Scan a card'}).waitFor();
+    assert.equal(await page.locator('html').getAttribute('lang'),'en');
+    await page.reload();
+    await page.getByRole('heading',{name:'Scan a card'}).waitFor();
+    await page.getByRole('button',{name:'Use a link instead'}).click();
+    await page.getByLabel('Card link').fill('https://evil.example/v/ftfoy');
+    await page.getByRole('button',{name:'Check link'}).click();
+    await page.getByText('Enter a valid HTTPS link',{exact:false}).waitFor();
+    await page.getByRole('button',{name:'Svenska'}).click();
+    await page.getByText('Ange en giltig HTTPS-länk',{exact:false}).waitFor();
+    assert.equal(await page.getByLabel('Länk till kortet').inputValue(),'https://evil.example/v/ftfoy');
+    await page.locator('#manual .top button').click();
+    
     await page.getByRole('button',{name:'Använd en länk i stället'}).click();
     await page.getByLabel('Länk till kortet').fill('https://evil.example/v/ftfoy');
     await page.getByRole('button',{name:'Kontrollera länk'}).click();
@@ -39,6 +54,9 @@ const path=require('node:path');
     assert.equal(await page.locator('#open-card').getAttribute('href'),'https://game.sounder.se/v/ftfoy');
     await page.getByRole('button',{name:'Skanna nästa kort'}).click();
     await page.locator('#denied').waitFor();
+    await page.getByRole('button',{name:'English'}).click();
+    assert.match(await page.locator('#denied-status').textContent(),/camera/i);
+    await page.getByRole('button',{name:'Svenska'}).click();
     assert.match(await page.locator('#denied-status').textContent(),/Kameran|kamera/);
     await page.locator('#denied [data-action=home]').click();
     for(const [w,h] of [[320,568],[360,800],[390,844],[768,1024],[1440,900]]){
@@ -46,6 +64,13 @@ const path=require('node:path');
       const result=await page.evaluate(()=>({w:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,cta:document.querySelector('#home button.primary').getBoundingClientRect().bottom}));
       assert.equal(result.scroll,result.w,w+' horizontal scroll');
       assert.ok(result.cta<=h,w+' CTA below fold '+result.cta);
+    }
+    await page.getByRole('button',{name:'English'}).click();
+    for(const [w,h] of [[320,568],[360,800],[390,844],[768,1024],[1440,900]]){
+      await page.setViewportSize({width:w,height:h});
+      const result=await page.evaluate(()=>({w:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,cta:document.querySelector('#home button.primary').getBoundingClientRect().bottom}));
+      assert.equal(result.scroll,result.w,w+' English horizontal scroll');
+      assert.ok(result.cta<=h,w+' English CTA below fold '+result.cta);
     }
     await page.setViewportSize({width:390,height:844});
     await page.screenshot({path:'/tmp/sounder-mobile.png',fullPage:true});

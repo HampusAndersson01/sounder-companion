@@ -1,6 +1,34 @@
-import {validateCard,cameraError} from './core.js';
+import {validateCard,cameraErrorKey} from './core.js';
+
+import {chooseLanguage, translate} from './i18n.js';
 
 const $ = id => document.getElementById(id);
+let savedLanguage;
+try { savedLanguage = localStorage.getItem('sounder-language'); } catch {}
+let language = chooseLanguage(savedLanguage, navigator.languages || [navigator.language]);
+function setText(id,key) {
+  const element = $(id);
+  element.dataset.i18n = key;
+  element.textContent = translate(key,language);
+}
+function setAttributeText(id,attribute,key) {
+  const element = $(id);
+  element.setAttribute('data-i18n-'+attribute,key);
+  element.setAttribute(attribute,translate(key,language));
+}
+function applyLanguage(next, persist = false) {
+  language = next;
+  document.documentElement.lang = language;
+  for (const element of document.querySelectorAll('[data-i18n]')) element.textContent = translate(element.dataset.i18n,language);
+  for (const attribute of ['aria-label','title','content']) {
+    for (const element of document.querySelectorAll('[data-i18n-'+attribute+']'))
+      element.setAttribute(attribute,translate(element.getAttribute('data-i18n-'+attribute),language));
+  }
+  for (const button of document.querySelectorAll('[data-language]')) button.setAttribute('aria-pressed',String(button.dataset.language===language));
+  if (persist) { try { localStorage.setItem('sounder-language',language); } catch {} }
+}
+for (const button of document.querySelectorAll('[data-language]')) button.addEventListener('click',()=>applyLanguage(button.dataset.language,true));
+applyLanguage(language);
 const video = $('camera');
 const canvas = document.createElement('canvas');
 const ctx = canvas.getContext('2d',{willReadFrequently:true});
@@ -9,7 +37,7 @@ const stopTracks = media => media?.getTracks().forEach(track => track.stop());
 function resetTorch() {
   $('torch').disabled=true;
   $('torch').setAttribute('aria-pressed','false');
-  $('torch').title='Ficklampa stöds inte av den här kameran';
+  setAttributeText('torch','title','torchUnavailable');
 }
 function stopCamera() {
   scanEpoch++;
@@ -18,7 +46,7 @@ function stopCamera() {
   video.srcObject = null;resetTorch();
 }
 function setStatus(id,text,error=false) {
-  const box=$(id); box.textContent=text; box.classList.toggle('error',error);
+  const box=$(id); setText(id,text); box.classList.toggle('error',error);
   if(id==='global-status') box.hidden=!text;
 }
 function panel(id) {
@@ -37,7 +65,7 @@ function recognize(raw) {
   $('open-card').focus({preventScroll:true});
   return true;
 }
-function showInvalid(message='Den här koden innehåller ingen giltig Sounder-länk. Prova att skanna ett annat kort.') {
+function showInvalid(message='invalidCode') {
   panel('invalid');setStatus('invalid-status',message);
   document.querySelector('#invalid button.primary').focus({preventScroll:true});
 }
@@ -53,10 +81,10 @@ function decode(source,w,h) {
 function handleCameraError(error) {
   const denied=error?.name==='NotAllowedError'||error?.name==='SecurityError';
   panel('denied');
-  $('denied-title').textContent=denied?'Kameraåtkomst nekad':'Kameran kunde inte starta';
-  setStatus('denied-status',cameraError(error),true);
-  $('camera-help-title').textContent=denied?'Så här tillåter du kamera':'Skanna på ett annat sätt';
-  $('camera-help-copy').textContent=denied?'Öppna webbläsarens webbplatsinställningar, välj Kamera och ändra till Tillåt.':'Välj en bild av kortet i din telefon eller klistra in kortets länk.';
+  setText('denied-title',denied?'deniedTitle':'cameraFailedTitle');
+  setStatus('denied-status',cameraErrorKey(error),true);
+  setText('camera-help-title',denied?'cameraHelp':'alternateScan');
+  setText('camera-help-copy',denied?'cameraHelpCopy':'alternateScanCopy');
   document.querySelector('#denied button.primary').focus({preventScroll:true});
 }
 function setupTorch(media) {
@@ -64,7 +92,7 @@ function setupTorch(media) {
     const track=media.getVideoTracks()[0];
     if(track?.getCapabilities?.().torch===true){
       $('torch').disabled=false;
-      $('torch').title='Slå på eller av ficklampan';
+      setAttributeText('torch','title','torchToggle');
     }
   } catch {}
 }
@@ -74,7 +102,7 @@ $('torch').addEventListener('click',async()=>{
   try {
     await track.applyConstraints({advanced:[{torch:next}]});
     if(epoch===scanEpoch&&stream)$('torch').setAttribute('aria-pressed',String(next));
-  }catch{if(epoch===scanEpoch)setStatus('scan-status','Ficklampan kunde inte ändras på den här enheten.',true);}
+  }catch{if(epoch===scanEpoch)setStatus('scan-status','torchError',true);}
 });
 async function scanFrames(epoch) {
   if(epoch!==scanEpoch||activeScreen!=='scan'||!stream)return;
@@ -94,8 +122,8 @@ async function scanFrames(epoch) {
 }
 async function startScan() {
   stopCamera(); panel('scan'); const epoch=scanEpoch;
-  $('retry').hidden=true;$('scan-badge').textContent='Startar kamera';
-  setStatus('scan-status','Aktiverar kameran…');
+  $('retry').hidden=true;setText('scan-badge','cameraStarting');
+  setStatus('scan-status','cameraActivating');
   if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia){
     handleCameraError();return;
   }
@@ -109,8 +137,8 @@ async function startScan() {
     setupTorch(media);
     detector=null;
     try{if('BarcodeDetector' in window)detector=new BarcodeDetector({formats:['qr_code']});}catch{}
-    $('scan-badge').textContent='Söker QR-kod';
-    setStatus('scan-status','Väntar på QR-kod…');
+    setText('scan-badge','scanning');
+    setStatus('scan-status','cameraWaiting');
     scanFrames(epoch);
   }catch(e){if(epoch===scanEpoch){stopCamera();handleCameraError(e);}}
 }
@@ -120,8 +148,8 @@ function manual() {
 function selectPhoto(){
   stopCamera();
   if(activeScreen!=='home'){
-    panel('scan');$('scan-badge').textContent='Välj bild';
-    setStatus('scan-status','Välj en bild av kortet.');$('retry').hidden=false;
+    panel('scan');setText('scan-badge','photo');
+    setStatus('scan-status','photoPrompt');$('retry').hidden=false;
   }
   $('photo-input').click();
 }
@@ -130,13 +158,13 @@ async function readPhoto(e){
   const epoch=++photoEpoch;
   const url=URL.createObjectURL(file), image=new Image();
   const statusId=activeScreen==='scan'?'scan-status':'global-status';
-  setStatus(statusId,'Läser bilden…');
+  setStatus(statusId,'photoReading');
   try{
-    if(file.size>35*1024*1024)throw new Error('Bilden är för stor. Välj en mindre bild.');
-    await new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=()=>reject(new Error('Bilden gick inte att läsa.'));image.src=url;});
+    if(file.size>35*1024*1024)throw new Error('photoLarge');
+    await new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=()=>reject(new Error('photoError'));image.src=url;});
     if(epoch!==photoEpoch)return;
-    if(!recognize(decode(image,image.naturalWidth,image.naturalHeight)))showInvalid('Ingen giltig Sounder-kod hittades. Välj en tydligare bild eller skanna ett annat kort.');
-  }catch(err){if(epoch===photoEpoch)showInvalid(err.message||'Bilden gick inte att läsa.');}
+    if(!recognize(decode(image,image.naturalWidth,image.naturalHeight)))showInvalid('photoInvalid');
+  }catch(err){if(epoch===photoEpoch)showInvalid(err.message==='photoLarge'?'photoLarge':'photoError');}
   finally{URL.revokeObjectURL(url);}
 }
 for(const button of document.querySelectorAll('[data-action]')){
@@ -144,12 +172,12 @@ for(const button of document.querySelectorAll('[data-action]')){
 }
 $('link-form').addEventListener('submit',event=>{
   event.preventDefault();
-  if(!recognize($('link').value))setStatus('manual-status','Ange en giltig HTTPS-länk från game.sounder.se/v/.',true);
+  if(!recognize($('link').value))setStatus('manual-status','manualInvalid',true);
 });
 $('photo-input').addEventListener('change',readPhoto);
 window.addEventListener('pagehide',stopCamera);
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden&&activeScreen==='scan'){
-    stopCamera();$('scan-badge').textContent='Kameran pausad';setStatus('scan-status','Kameran är pausad. Tryck på Försök igen när du är tillbaka.');$('retry').hidden=false;
+    stopCamera();setText('scan-badge','cameraPaused');setStatus('scan-status','cameraResume');$('retry').hidden=false;
   }
 });

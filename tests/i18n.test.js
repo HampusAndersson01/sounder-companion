@@ -1,0 +1,32 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {chooseLanguage,messages,translate} from '../public/i18n.js';
+import {cameraError} from '../public/core.js';
+
+test('stored language wins, supported preferences are ordered, and Swedish is the fallback',()=>{
+  assert.equal(chooseLanguage('en',['sv-SE']),'en');
+  assert.equal(chooseLanguage('sv',['en-US']),'sv');
+  assert.equal(chooseLanguage(null,['fr-FR','en-GB','sv-SE']),'en');
+  assert.equal(chooseLanguage('invalid',['sv-SE','en-US']),'sv');
+  assert.equal(chooseLanguage(null,['de-DE']),'sv');
+  assert.equal(chooseLanguage(null,[]),'sv');
+});
+test('all UI keys have a nonempty Swedish and English translation',()=>{
+  assert.deepEqual(Object.keys(messages.sv).sort(),Object.keys(messages.en).sort());
+  for(const key of Object.keys(messages.sv)){
+    for(const language of ['sv','en']) assert.ok(translate(key,language).length,key);
+    assert.notEqual(messages.sv[key],messages.en[key],key);
+  }
+  const html=readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
+  for(const match of html.matchAll(/data-i18n(?:-[\w-]+)?="([^"]+)"/g)) assert.ok(messages.sv[match[1]],match[1]);
+  assert.equal(translate('','en'),'');
+  assert.equal(translate('homeTitle','xx'),'Skanna ett kort');
+});
+test('camera error categories are available in English and Swedish',()=>{
+  for(const error of [undefined,{name:'NotAllowedError'},{name:'SecurityError'},{name:'NotFoundError'},{name:'OverconstrainedError'},{name:'NotReadableError'},{name:'AbortError'},{name:'UnknownError'}]){
+    assert.notEqual(cameraError(error,'en'),cameraError(error,'sv'));
+    assert.match(cameraError(error,'en'),/image/i);
+    assert.match(cameraError(error,'sv'),/bild/i);
+  }
+});
