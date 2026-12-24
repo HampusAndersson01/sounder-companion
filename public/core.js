@@ -1,3 +1,5 @@
+import {translate} from './i18n.js';
+
 /** Accept only actual HTTPS Sounder card URLs; remove tracking and fragments. */
 export function validateCard(raw) {
   try {
@@ -9,10 +11,12 @@ export function validateCard(raw) {
     return null;
   }
 }
-export function cameraError(error) {
-  if (!error) return 'Kameran saknas. Välj en bild eller klistra in länken.';
-  if (error.name === 'NotAllowedError' || error.name === 'SecurityError') return 'Kameraåtkomst är inte tillåten. Tillåt kameran i webbläsaren eller välj en bild.';
-  if (error.name === 'NotFoundError' || error.name === 'OverconstrainedError') return 'Ingen kamera hittades. Välj en bild eller klistra in en länk.';
-  if (error.name === 'NotReadableError' || error.name === 'AbortError') return 'Kameran är upptagen eller kunde inte starta. Försök igen eller välj en bild.';
-  return 'Kameran kunde inte starta. Försök igen eller använd en bild.';
+export function cameraErrorKey(error) {
+  if (!error) return 'cameraMissing';
+  if (error.name === 'NotAllowedError' || error.name === 'SecurityError') return 'cameraDenied';
+  if (error.name === 'NotFoundError' || error.name === 'OverconstrainedError') return 'cameraNotFound';
+  if (error.name === 'NotReadableError' || error.name === 'AbortError') return 'cameraBusy';
+  return 'cameraOther';
 }
+
+export function cameraError(error, language = 'sv') { return translate(cameraErrorKey(error), language); }

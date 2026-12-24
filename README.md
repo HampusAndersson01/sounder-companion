@@ -1,28 +1,67 @@
-# QR-spelaren för Sounder-kort
+# Sounder Companion
 
-En fristående mobil QR-läsare. Kamerabilder och valda bilder analyseras lokalt; du bekräftar själv öppning av kortet i Sounders officiella spelare. Appen hämtar inte Sounder-innehåll, spelar inte upp ljud och lagrar varken kamerabilder eller kortkoder. Ett kort kräver en HTTPS-länk på game.sounder.se/v/ följt av fem alfanumeriska tecken enligt ursprungssajtens verifiering.
+A small, mobile-first companion for the Sounder board game.
 
-Ursprung: Hampus' Sites-projekt Sounder, source commit 6e54bc7921e8dde533f1f57497091988cdead0a2. Återanvänder QR-avkodaren jsQR från originalet under medföljande MIT-licens. Inga ursprungliga arbetsfiler behöver ändras.
+**[Try the live demo](https://sounder.nmless.xyz/)**
 
-## Lokal testning
-`npm test`
-`python3 -m http.server 8080 -d public`
+## The motivation
 
-## Coolify
-Deploy Compose från denna katalog i egen applikation. Ingen databas, inga secrets, inga externa JS-bibliotek. Konfigurera `SOUNDER_BIND_IP` till homelabbets verifierade LAN-adress och `SOUNDER_PORT` till en ledig, reserverad port. Standardporten 0 låter Docker allokera port atomiskt vid första teststarten; avläs den med Docker/Coolify, reservera den för appen, konfigurera den explicit innan permanent tunnelrutt. Skapa endast den nya hostnamnsrutten sounder.nmless.xyz → http://SERVER_LAN_IP:PORT i befintliga nmless-main-tunneln. Bevara originalets privata åtkomst med befintliga Cloudflare Access-policyn för användarens privata appar (inte en bredare publik policy).
+During a game of Sounder, each new card involves finding the QR code, opening the linked site and starting its video. Repeating those steps interrupts the round, and the player interface can reveal information the players are trying to guess.
 
-Efter deploy, verifiera /healthz via LAN-origin och HTTPS via Cloudflare, plus att en obehörig webbläsare inte kringgår Access. Kameran behöver HTTPS och användarens uttryckliga kameratillåtelse. Vid kameraavslag, välj fotofil eller klistra in länken. Inga API-nycklar behövs.
+I built this companion to make the card-scanning part of the game quicker and more consistent, while keeping playback under the control of Sounder's official player.
 
-### Utan Git-repository
-`compose.inline.yaml` innehåller ett komprimerat arkiv med exakt samma statiska källfiler och nginx-konfiguration, och kan klistras in i Coolifys Docker Compose-fält. Den hämtar bara nginx-imagen, inte ljud, media eller kod från Sounder. Docker skapar portmappningen. Förvara även den vanliga källkoden för framtida ändringar.
+## Features
 
-### Teststatus
-`npm test`: validering av officiella länkar, ogiltiga värdnamn och kamerafel samt verklig avkodning av lokalt skapad QR-bild. `tests/browser.cjs` innehåller browserflödestester (installera Playwright och Chromium först, kör `node tests/browser.cjs`); browser- och Docker-runtimeverifikation krävs om miljön där appen byggs saknar dessa.
+- Scan a card with your device camera, with flashlight support on compatible devices.
+- Decode QR codes from a saved image or paste a card link instead.
+- Validate links against the official Sounder card URL format before opening them.
+- Keep the interface free from answer metadata: the companion does not retrieve the answer or media.
+- Switch between English and Swedish on any screen. The first supported browser language is selected by default, with Swedish as the fallback; your preference stays on your device.
+- In-device QR decoding, clear error messages, and no accounts, analytics or image uploads.
+- Open the official player in a new tab when ready; return to the companion for the next card.
 
-## Godkänd Stitch-design
-UI följer Sounder QR Game Companion, [Stitch-projekt 11975768134671044225](https://stitch.google.com/projects/11975768134671044225?pli=1), hämtat 2026-12-24:
-- Hem: node_3877223859989221014. Ton-i-ton-mönster, Fredoka/DM Sans, orange böjd knappsektion och QR-illustration.
-- Kameraskanner: node_10835845821167474338. QR-ram, verklig kameraförhandsvisning, status, bildval och ficklampa där webbläsaren/enheten faktiskt stöder det. Ingen simulerad skanning.
-- Länk: node_911787438738377892; Ogiltig QR-kod: node_17224614419767588143; Kameraåtkomst nekad: node_6965788452925950897.
-- Signaturskärmen node_5781998475765823970 används som visuell referens för kortets redo-läge. Uppspelning, paus, laddning eller tidsindikator visas inte som om den kontrollerades av detta verktyg: användaren öppnar Sounders officiella spelare för ljudet.
-- Fredoka och DM Sans är lokala WOFF-fonter med medföljande SIL Open Font License. Inga externa font-, ikon- eller JavaScript-tjänster.
+The companion is an independent, unofficial project. It does not host, retrieve, embed or control Sounder audio or video; the official player may display information and require a further interaction to start playback.
+
+## Architecture
+
+A static HTML, CSS and JavaScript application served by Nginx. Browser camera access and local QR decoding use the native BarcodeDetector API where available, with bundled jsQR as a fallback. Camera frames and selected images never leave the browser. Card links are validated locally; only an explicit click opens the official website. Language preference is the only persistent browser setting.
+
+The container is read-only, runs without additional capabilities or privileges, and includes a health endpoint and conservative resource limits. No backend, database, external scripts or API keys are needed.
+
+## Run locally
+
+Requires Node.js for the tests. For local development, Python provides a convenient static server.
+
+```sh
+npm test
+python3 -m http.server 8080 -d public
+```
+
+Open http://localhost:8080. Camera access requires HTTPS or a trusted local origin, and browser camera permission.
+
+Optional browser smoke tests use Playwright and Chromium:
+
+```sh
+npm install --no-save playwright
+npx playwright install chromium
+node tests/browser.cjs
+```
+
+## Deploy
+
+Build using Docker Compose:
+
+```sh
+SOUNDER_PORT=8080 docker compose up -d --build
+```
+
+By default, the service binds to loopback. Set `SOUNDER_BIND_IP` and `SOUNDER_PORT` explicitly when exposing it through an HTTPS reverse proxy or tunnel. Port 0 allows Docker to select an available port for an initial local test. For a permanent route, reserve a stable port and configure the proxy to forward to that address. Verify `/healthz` and the public HTTPS entry point after deployment.
+
+Coolify can deploy the Compose file from this repository. For installations without repository access, `compose.inline.yaml` contains an equivalent compressed bundle of the static assets and Nginx configuration. Rebuild that bundle whenever public assets change.
+
+## Third-party notices
+
+- jsQR, MIT license: [public/jsQR.LICENSE](public/jsQR.LICENSE).
+- Fredoka and DM Sans, SIL Open Font License: [Fredoka](public/fonts/LICENSE-Fredoka.txt) and [DM Sans](public/fonts/LICENSE-DMSans.txt).
+
+No Sounder recordings, external player code or copyrighted music are included. Sounder is the property of its respective rights holders. Third-party licenses apply to their respective components. No first-party open-source license has been selected.
