@@ -1,48 +1,118 @@
+<div align="center">
+
 # Sounder Companion
 
-An independent, mobile-first companion for Sounder game cards. Built to make repeated QR scanning during a game night simpler, with local camera and image decoding, manual link input, Swedish and English interfaces, and optional device-orientation interaction.
+**Less time switching apps. More time playing.**
 
-**Live project:** https://sounder.nmless.xyz/
+A mobile-first web companion for Sounder game cards, built to simplify the repeated QR-scanning experience.
 
-The application runs on a lightweight self-hosted Node.js server and does not require user accounts.
+[Live demo](https://sounder.nmless.xyz/) · [Portfolio case study](https://hampusandersson.dev/projects/sounder-companion)
 
-## Run locally
+![JavaScript](https://img.shields.io/badge/JavaScript-ES_modules-F7DF1E?logo=javascript&logoColor=black) ![Node.js](https://img.shields.io/badge/Node.js-22%2B-339933?logo=node.js&logoColor=white) ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white) ![License](https://img.shields.io/badge/license-proprietary-lightgrey)
 
-Requires Node.js 22 or later. No npm dependencies or API keys are required.
+<img src="docs/homepage.png" alt="Sounder Companion homepage showing the scan button, language selector and motion sensor settings" width="270">
 
-```sh
+</div>
+
+## The idea
+
+During a game night, scanning each card meant opening the phone's camera, following a link and switching to another web page. Repeating that process interrupted the game, and the answer could be revealed to the person scanning.
+
+Sounder Companion started as a small personal project to reduce that friction. The goal was to build a focused, easy-to-use interface around the repeated action of scanning the next card.
+
+## Features
+
+- **Dedicated QR scanner:** scan with the device camera, select an image, or enter a card link manually.
+- **Local QR decoding:** camera frames and selected images are processed in the browser.
+- **Mobile-first design:** large touch targets, a straightforward interface and clear fallback states.
+- **Swedish and English:** automatic device-language selection with a manual language switcher.
+- **Motion support:** optional device-orientation interaction and a countdown fallback.
+- **Lightweight hosting:** no user accounts, database, or runtime npm dependencies.
+
+## Technical overview
+
+The frontend uses standard HTML, CSS and JavaScript modules, with jsQR for QR decoding. A small Node.js HTTP server serves the application and handles card lookups. The app is designed to run in a non-root Docker container and can be deployed behind an HTTPS reverse proxy.
+
+| Layer | Technology |
+| --- | --- |
+| Interface | HTML, CSS, JavaScript |
+| QR decoding | Browser APIs, jsQR |
+| Backend | Node.js |
+| Testing | Node.js built-in test runner |
+| Deployment | Docker Compose, Coolify, Cloudflare Tunnel |
+
+## Getting started
+
+### Prerequisites
+
+- Node.js 22 or later
+- A modern browser with camera permission for scanning (HTTPS or localhost)
+
+No package installation or API keys are required for the local server.
+
+```bash
+git clone https://github.com/HampusAndersson01/sounder-companion.git
+cd sounder-companion
 npm run build
-npm test
 npm start
 ```
 
-Open http://localhost:8080. Camera access requires HTTPS or localhost and permission from the browser.
+Open [http://localhost:8080](http://localhost:8080).
 
-## Deploy with Docker Compose
+To run the automated tests:
 
-```sh
+```bash
+npm test
+```
+
+### Docker Compose
+
+```bash
 SOUNDER_PORT=8080 docker compose up -d --build
 ```
 
-The container listens on port 8080, runs as a non-root user, and has a read-only filesystem. The `/healthz` endpoint checks server availability. The application stores no server-side data.
+Choose an available host port. The container listens on port 8080 internally, uses a read-only filesystem, runs without root privileges and exposes a health check at `/healthz`.
 
-For Coolify, select Docker Compose as the build pack, set the base directory to `/` and the Compose file to `/compose.yaml`. Set `SOUNDER_PORT` to the host port reserved for the existing tunnel and preserve its `SOUNDER_BIND_IP` configuration. The public endpoint should use HTTPS. No persistent volume is required.
+| Variable | Default | Description |
+| --- | --- | --- |
+| `SOUNDER_PORT` | `0` | Host port; 0 requests an automatically assigned port. |
+| `SOUNDER_BIND_IP` | `127.0.0.1` | Host interface to bind, normally kept local to the reverse proxy. |
 
-The server adapter runs the Worker handler locally. The build packages the browser assets and the Worker into `dist/server/index.js`, which is also used in the Docker image.
+For a Coolify deployment, use Docker Compose with `/compose.yaml` as the Compose file. Configure the reserved host port and binding for your environment. Use HTTPS for camera access outside localhost. No persistent volume is required.
 
-## Project layout
+## Project structure
 
-- `src/index.html` contains the screen markup and `src/styles.css` contains the styles.
-- `src/client/app.js` wires the screens and controls together. The scanner, sensor and countdown flow, and player each have their own module.
-- `src/client/ui.js` handles panel visibility, language selection, and the legal dialog. The translation strings live in `src/client/translations.js`.
-- `src/worker.js` serves the browser assets and resolves card links.
+```text
+src/
+├── index.html             Screen markup
+├── styles.css             Responsive styles
+├── client/                Scanner, UI, language and state modules
+├── worker.js              Asset and request handler
+├── jsQR.js                QR decoder
+└── icons.svg              Icon sprite
+tests/                     Automated regression tests
+build.mjs                  Asset bundling
+server.mjs                 Node.js HTTP adapter
+Dockerfile                 Container build
+compose.yaml               Deployment configuration
+```
 
-## Verification
+The build produces `dist/server/index.js`, bundling the browser assets and request handler for the standalone server and Docker image.
 
-`npm test` checks the HTTP routes and browser assets and exercises the scan-to-play and language flows with simulated browser inputs. It does not access external media or require a physical camera.
+## Quality and privacy
 
-## Third-party components and rights
+The test suite covers URL validation, HTTP routes, asset delivery, language selection and simulated browser interactions. Automated tests use simulated inputs rather than external media or a real camera.
 
-This independent project is not affiliated with Sounder. The repository contains no recordings or copyrighted music. Third-party services and fonts remain subject to their own terms and licenses. The bundled [jsQR library notice](src/jsQR.LICENSE) is Apache License 2.0; [Lucide icons](src/icons.svg) carry their ISC notice. Fredoka and DM Sans are loaded through Google Fonts and remain subject to their own licenses.
+The app does not upload camera frames or selected photos. A card identifier is sent to the server for lookup; external services may process their own request and device information. The website includes information about privacy, rights and third-party services.
 
-Original project material is proprietary. See [LICENSE](LICENSE). Commercial licensing: kontakt@hawebbyra.se.
+## License and credits
+
+Sounder Companion is an independent personal project, not affiliated with or endorsed by Sounder or its publisher. The repository does not contain music recordings. Third-party services and content remain subject to their own rights and terms.
+
+- [jsQR](src/jsQR.LICENSE) — included Apache License 2.0 notice
+- [Lucide](src/icons.svg) — included ISC notice
+- Fredoka and DM Sans — fonts loaded from Google Fonts under their respective licenses
+
+Original project material is proprietary; no open-source license is granted. See [LICENSE](LICENSE) for details.
+
+Created by [Hampus Andersson](https://hampusandersson.dev/). Commercial licensing enquiries: [kontakt@hawebbyra.se](mailto:kontakt@hawebbyra.se).
