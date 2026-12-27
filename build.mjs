@@ -1,11 +1,32 @@
 import fs from 'node:fs';
-fs.mkdirSync('dist/server',{recursive:true});
+
+fs.mkdirSync('dist/server', { recursive: true });
 // Keep Sites build compatibility when a project manifest is present.
 if (fs.existsSync('.openai/hosting.json')) {
-  fs.mkdirSync('dist/.openai',{recursive:true});
-  fs.copyFileSync('.openai/hosting.json','dist/.openai/hosting.json');
+  fs.mkdirSync('dist/.openai', { recursive: true });
+  fs.copyFileSync('.openai/hosting.json', 'dist/.openai/hosting.json');
 }
-const html=fs.readFileSync('src/index.html','utf8');
-const qr=fs.readFileSync('src/jsQR.js','utf8');
-const worker=fs.readFileSync('src/worker.js','utf8');
-fs.writeFileSync('dist/server/index.js','const HTML='+JSON.stringify(html)+';\nconst JSQR='+JSON.stringify(qr)+';\n'+worker);
+const javascript = 'text/javascript; charset=utf-8';
+const assets = {};
+
+function addAsset(route, file, contentType, cacheControl = 'no-store') {
+  assets[route] = {
+    body: fs.readFileSync(file, 'utf8'),
+    contentType,
+    cacheControl,
+  };
+}
+
+addAsset('/index.html', 'src/index.html', 'text/html; charset=utf-8');
+addAsset('/styles.css', 'src/styles.css', 'text/css; charset=utf-8');
+addAsset('/jsqr.js', 'src/jsQR.js', javascript, 'public, max-age=86400');
+for (const name of fs.readdirSync('src/client').sort()) {
+  if (name.endsWith('.js'))
+    addAsset('/client/' + name, 'src/client/' + name, javascript);
+}
+
+const worker = fs.readFileSync('src/worker.js', 'utf8');
+fs.writeFileSync(
+  'dist/server/index.js',
+  'const ASSETS = ' + JSON.stringify(assets) + ';\n' + worker,
+);

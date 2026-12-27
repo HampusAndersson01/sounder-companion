@@ -24,11 +24,18 @@ The container listens on port 8080, runs as a non-root user, and has a read-only
 
 For Coolify, select Docker Compose as the build pack, set the base directory to `/` and the Compose file to `/compose.yaml`. Set `SOUNDER_PORT` to the host port reserved for the existing tunnel and preserve its `SOUNDER_BIND_IP` configuration. The public endpoint should use HTTPS. No persistent volume is required.
 
-The server adapter runs the original Worker handler locally. The source HTML, QR library and Worker files are in `src/`. Generated files go in `dist/` and are built inside the container.
+The server adapter runs the Worker handler locally. The build packages the browser assets and the Worker into `dist/server/index.js`, which is also used in the Docker image.
+
+## Project layout
+
+- `src/index.html` contains the screen markup and `src/styles.css` contains the styles.
+- `src/client/app.js` wires the screens and controls together. The scanner, sensor and countdown flow, and player each have their own module.
+- `src/client/ui.js` handles panel visibility, language selection, and the legal dialog. The translation strings live in `src/client/translations.js`.
+- `src/worker.js` serves the browser assets and resolves card links.
 
 ## Verification
 
-`npm test` builds the source, starts a local server and checks its HTTP routes, static assets and health endpoint. It does not access external media or require a physical camera.
+`npm test` checks the HTTP routes and browser assets and exercises the scan-to-play and language flows with simulated browser inputs. It does not access external media or require a physical camera.
 
 ## Third-party components and rights
 
