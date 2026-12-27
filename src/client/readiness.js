@@ -5,6 +5,7 @@ export function createReadiness({ onPlay, onPause }) {
   const number = $('flipNumber');
   const preference = $('motionPreference');
   const sensorBtn = $('flipSensor');
+  const countdownBtn = $('flipCountdown');
   const orientationSupported = typeof DeviceOrientationEvent !== 'undefined';
   const needsPermission =
     orientationSupported &&
@@ -20,7 +21,7 @@ export function createReadiness({ onPlay, onPause }) {
   const upDetector = makeDetector(400, (beta, gamma) =>
     isFaceDown(180 - beta, gamma),
   );
-  preference.hidden = !needsPermission;
+  $('motionOptions').hidden = !needsPermission;
   function say(key) {
     setLocalizedText('flipStatus', key);
   }
@@ -38,6 +39,7 @@ export function createReadiness({ onPlay, onPause }) {
     upDetector.reset();
     number.hidden = true;
     sensorBtn.hidden = true;
+    countdownBtn.hidden = true;
   }
   function enter() {
     if (faceDown) return;
@@ -47,12 +49,6 @@ export function createReadiness({ onPlay, onPause }) {
     try {
       navigator.vibrate?.(60);
     } catch {}
-    setLocalizedText('flipTitle', 'Vänd tillbaka för att pausa');
-    setLocalizedText(
-      'flipHelp',
-      'Ljudet spelas. Vänd telefonen uppåt igen för att pausa.',
-    );
-    say('Spelar.');
     onPlay();
   }
   function exit() {
@@ -60,13 +56,12 @@ export function createReadiness({ onPlay, onPause }) {
     faceDown = false;
     downDetector.reset();
     upDetector.reset();
-    say('Pausat.');
     onPause();
   }
   function startSensor() {
     stop();
     const token = generation;
-    say('Vänd mobilen med skärmen nedåt.');
+    say('');
     let gotValid = false;
     listener = (event) => {
       if (token !== generation) return;
@@ -87,7 +82,8 @@ export function createReadiness({ onPlay, onPause }) {
         clearTimeout(timeout);
         timeout = null;
         sensorBtn.hidden = true;
-        say('Vänd mobilen med skärmen nedåt.');
+        countdownBtn.hidden = true;
+        say('');
       }
       const now = performance.now();
       if (isFaceDown(beta, gamma)) {
@@ -103,7 +99,8 @@ export function createReadiness({ onPlay, onPause }) {
       if (token !== generation || gotValid) return;
       if (needsPermission && sensorPermission === null) {
         sensorBtn.hidden = false;
-        say('Aktivera rörelsesensorn för att kunna vända.');
+        countdownBtn.hidden = false;
+        say('Välj sensor eller nedräkning.');
       } else startCountdown();
     }, 1500);
   }
@@ -147,7 +144,11 @@ export function createReadiness({ onPlay, onPause }) {
     preference.disabled = granted;
     sensorPermission = granted;
     preference.setAttribute('aria-pressed', String(granted));
-    if (granted) setLocalizedText('motionPreference', 'Rörelsesensor aktiv');
+    if (granted) {
+      setLocalizedText('motionLabel', 'Rörelsesensor aktiv');
+      $('motionHint').hidden = true;
+      preference.removeAttribute('aria-describedby');
+    }
     if (listener && !faceDown) {
       if (granted) startSensor();
       else startCountdown();
@@ -155,6 +156,10 @@ export function createReadiness({ onPlay, onPause }) {
   }
   preference.onclick = requestSensor;
   sensorBtn.onclick = requestSensor;
+  countdownBtn.onclick = () => {
+    startCountdown();
+    $('flipTitle').focus({ preventScroll: true });
+  };
   function handlePanel(id) {
     if (id === 'flipGate') {
       if (listener) {
@@ -163,7 +168,7 @@ export function createReadiness({ onPlay, onPause }) {
           'flipHelp',
           'Ljudet är pausat. Vänd telefonen med skärmen nedåt för att lyssna igen.',
         );
-        say('Pausat.');
+        say('');
         return;
       }
       setLocalizedText('flipTitle', 'Vänd mobilen med skärmen nedåt');

@@ -19,6 +19,7 @@ function addAsset(route, file, contentType, cacheControl = 'no-store') {
 
 addAsset('/index.html', 'src/index.html', 'text/html; charset=utf-8');
 addAsset('/styles.css', 'src/styles.css', 'text/css; charset=utf-8');
+addAsset('/icons.svg', 'src/icons.svg', 'image/svg+xml; charset=utf-8');
 addAsset('/jsqr.js', 'src/jsQR.js', javascript, 'public, max-age=86400');
 for (const name of fs.readdirSync('src/client').sort()) {
   if (name.endsWith('.js'))

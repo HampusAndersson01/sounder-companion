@@ -19,7 +19,6 @@ function setMenuOpen(open, returnFocus = false) {
 function applyLanguage(next, save = false) {
   language = next;
   document.documentElement.lang = language;
-  document.title = tr('QR-spelaren');
   if (save) {
     try {
       localStorage.setItem(languageStorageKey, language);
@@ -49,8 +48,14 @@ function applyLanguage(next, save = false) {
 
 export function displayPanel(id) {
   setMenuOpen(false);
+  const active = $(id);
+  const changed = !active.classList.contains('active');
   for (const section of document.querySelectorAll('section.panel')) {
-    section.classList.toggle('active', section.id === id);
+    section.classList.toggle('active', section === active);
+  }
+  if (changed) {
+    window.scrollTo(0, 0);
+    active.querySelector('h1').focus({ preventScroll: true });
   }
 }
 

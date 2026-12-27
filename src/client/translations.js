@@ -1,15 +1,22 @@
 const english = {
-  'QR-spelaren': 'QR Player',
   'Skanna ett kort': 'Scan a card',
-  'Kan du placera ljudet?': 'Can you place the sound?',
+  'Rikta kameran mot QR-koden på ditt Sounder-kort.':
+    'Point your camera at the QR code on your Sounder card.',
   'Skanna QR-kod': 'Scan QR code',
+  'Kameran startar…': 'Starting the camera…',
+  'Kameran är inte tillgänglig': 'Camera unavailable',
+  'Välj en bild eller klistra in kortets länk.': 'Choose a photo or paste the card link.',
+  'Ogiltig bild': 'Invalid photo',
+  'Laddar ljudet…': 'Loading audio…',
+  'Uppspelningen är klar': 'Playback finished',
+  'Starta nedräkning': 'Start countdown',
   'Använd en länk i stället': 'Use a link instead',
-  'Fristående QR-hjälpmedel · Inga ljud eller videor lagras':
-    'Independent QR companion · No audio or video stored',
   'Skapat av Hampus Andersson': 'Created by Hampus Andersson',
   'Placera QR-koden i ramen': 'Place the QR code in the frame',
   'Rikta kameran mot QR-koden.': 'Point your camera at the QR code.',
   'Så här tillåter du kamera': 'How to allow camera access',
+  'Välj Kamera → Tillåt i webbläsarens webbplatsinställningar.':
+    'In your browser’s site settings, choose Camera → Allow.',
   'Öppna webbläsarens webbplatsinställningar, välj Kamera och ändra till Tillåt.':
     'Open your browser’s site settings, select Camera and choose Allow.',
   'Försök igen': 'Try again',
@@ -71,8 +78,8 @@ const english = {
   Engelska: 'English',
   Språk: 'Language',
   'Om projektet': 'About this project',
-  'QR-spelaren är ett fristående, kostnadsfritt hobbyprojekt skapat av Hampus Andersson. Det är inte en officiell app för Sounder eller Konvo och är inte anslutet till eller godkänt av dem.':
-    'QR Player is an independent, free hobby project created by Hampus Andersson. It is not an official Sounder or Konvo app and is not affiliated with or endorsed by them.',
+  'Sounder Companion är ett fristående, kostnadsfritt hobbyprojekt skapat av Hampus Andersson. Det är inte en officiell app för Sounder eller Konvo och är inte anslutet till eller godkänt av dem.':
+    'Sounder Companion is an independent, free hobby project created by Hampus Andersson. It is not an official Sounder or Konvo app and is not affiliated with or endorsed by them.',
   'Rättigheter och tillåten användning': 'Rights and permitted use',
   'Sounder, Konvo, YouTube och andra produktnamn tillhör respektive rättighetshavare. Namnen används för att beskriva kompatibilitet och tredjepartstjänster. Inga rättigheter till spelkort, ljud, videor eller varumärken överlåts genom att du använder verktyget.':
     'Sounder, Konvo, YouTube and other product names belong to their respective rights holders. The names identify compatibility and third-party services. Using this tool grants no rights to game cards, audio, video or trademarks.',
@@ -99,6 +106,7 @@ const english = {
     'If you are a rights holder and have questions or objections about the project, contact us so we can investigate and, where necessary, correct or remove the relevant feature or information.',
   'Senast uppdaterad: 27 december 2026': 'Last updated: 27 December 2026',
   'Om, rättigheter och integritet': 'About, rights and privacy',
+  'Om och integritet': 'About & privacy',
   Stäng: 'Close',
   'YouTubes utvecklarvillkor': 'YouTube developer policies',
   'Googles integritetspolicy': 'Google privacy policy',
@@ -140,8 +148,9 @@ const english = {
     "Web traffic is routed through Cloudflare and fonts are loaded from Google Fonts. When you choose to open the YouTube player, the third-party player may load and Google/YouTube may receive device, IP address and usage information and use its own storage or cookies. The app does not use its own advertising tracking or visitor analytics. Card lookup uses the game's external website. External services have their own privacy policies and may process data outside the EU/EEA.",
   'Aktivera rörelsesensor': 'Enable motion sensor',
   'Rörelsesensor aktiv': 'Motion sensor enabled',
-  'Utan sensor visas en automatisk nedräkning efter skanningen.':
-    'Without a motion sensor, a countdown starts automatically after scanning.',
+  Rörelsesensor: 'Motion sensor',
+  'Med sensorn kan du pausa ljudet genom att vända mobilen.':
+    'Use the sensor to pause playback by turning your phone over.',
   'Vänd mobilen med skärmen nedåt': 'Turn your phone face down',
   'Vänd mobilen. När den är vänd fortsätter du till spelaren.':
     'Flip your phone. Once face down, continue to the player.',

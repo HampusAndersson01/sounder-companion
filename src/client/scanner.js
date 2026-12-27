@@ -19,31 +19,25 @@ export function parseCardUrl(raw) {
 }
 
 export function createScanner({ onScan }) {
+  const panel = $('scan');
   let stream = null;
   let scanToken = 0;
-  function stopCamera() {
-    scanToken++;
+  function releaseCamera() {
     if (stream) stream.getTracks().forEach((t) => t.stop());
     stream = null;
     $('camera').srcObject = null;
   }
+  function stopCamera() {
+    scanToken++;
+    releaseCamera();
+  }
   const canvas = document.createElement('canvas');
   const context = canvas.getContext('2d', { willReadFrequently: true });
 
-  function setScanStatus(message, state) {
-    const permissionDenied = state === 'permission';
-    const invalidCode = state === 'invalid';
-    $('scan').classList.toggle('scan-permission', permissionDenied);
-    $('scan').classList.toggle('scan-error', permissionDenied || invalidCode);
+  function setScanStatus(title, message, error = false) {
+    panel.classList.toggle('scan-error', error);
+    setLocalizedText('scanTitle', title);
     setLocalizedText('scanStatus', message);
-    setLocalizedText(
-      'scanTitle',
-      permissionDenied
-        ? 'Kameraåtkomst nekad'
-        : invalidCode
-          ? 'Ogiltig QR-kod'
-          : 'Placera QR-koden i ramen',
-    );
   }
 
   function decode(source, width, height) {
@@ -58,7 +52,9 @@ export function createScanner({ onScan }) {
   }
   async function start() {
     stopCamera();
-    setScanStatus('Rikta kameran mot QR-koden.');
+    panel.dataset.camera = 'starting';
+    panel.classList.remove('scan-permission');
+    setScanStatus('Skanna QR-kod', 'Kameran startar…');
     const token = scanToken;
     try {
       const s = await navigator.mediaDevices.getUserMedia({
@@ -76,6 +72,9 @@ export function createScanner({ onScan }) {
       stream = s;
       $('camera').srcObject = s;
       await $('camera').play();
+      if (token !== scanToken) return;
+      panel.dataset.camera = 'live';
+      setScanStatus('Skanna QR-kod', 'Placera QR-koden i ramen');
       let detector = null;
       try {
         if ('BarcodeDetector' in window)
@@ -104,27 +103,37 @@ export function createScanner({ onScan }) {
                 onScan(url);
                 return;
               }
-              setScanStatus(
-                'Det är inte en Sounder-länk. Prova ett annat kort.',
-                'invalid',
-              );
+              if (!panel.classList.contains('scan-error')) {
+                setScanStatus(
+                  'Ogiltig QR-kod',
+                  'Det är inte en Sounder-länk. Prova ett annat kort.',
+                  true,
+                );
+              }
             }
           }
         } catch {}
         setTimeout(scan, 150);
       };
       scan();
-    } catch {
-      if (token === scanToken)
-        setScanStatus(
-          'Kameran kunde inte starta. Tillåt kamera eller välj en bild / länk.',
-          'permission',
-        );
+    } catch (error) {
+      if (token !== scanToken) return;
+      releaseCamera();
+      panel.dataset.camera = 'off';
+      const denied =
+        error.name === 'NotAllowedError' || error.name === 'SecurityError';
+      panel.classList.toggle('scan-permission', denied);
+      setScanStatus(
+        denied ? 'Kameraåtkomst nekad' : 'Kameran är inte tillgänglig',
+        'Välj en bild eller klistra in kortets länk.',
+        true,
+      );
     }
   }
   async function scanPhoto(e) {
     const f = e.target.files[0];
     if (!f) return;
+    const token = scanToken;
     const img = new Image(),
       url = URL.createObjectURL(f);
     try {
@@ -133,12 +142,19 @@ export function createScanner({ onScan }) {
         img.onerror = j;
         img.src = url;
       });
+      if (token !== scanToken) return;
       const raw = decode(img, img.naturalWidth, img.naturalHeight);
       const match = parseCardUrl(raw);
       if (match) onScan(match);
-      else setScanStatus('Ingen giltig QR-kod hittades i bilden.', 'invalid');
+      else
+        setScanStatus(
+          'Ogiltig QR-kod',
+          'Ingen giltig QR-kod hittades i bilden.',
+          true,
+        );
     } catch {
-      setScanStatus('Bilden gick inte att läsa.', 'invalid');
+      if (token === scanToken)
+        setScanStatus('Ogiltig bild', 'Bilden gick inte att läsa.', true);
     } finally {
       URL.revokeObjectURL(url);
       e.target.value = '';

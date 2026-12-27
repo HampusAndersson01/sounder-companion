@@ -39,6 +39,6 @@ The server adapter runs the Worker handler locally. The build packages the brows
 
 ## Third-party components and rights
 
-This independent project is not affiliated with Sounder. The repository contains no recordings or copyrighted music. Third-party services and fonts remain subject to their own terms and licenses. The bundled jsQR library is covered by [its license notice](src/jsQR.LICENSE).
+This independent project is not affiliated with Sounder. The repository contains no recordings or copyrighted music. Third-party services and fonts remain subject to their own terms and licenses. The bundled [jsQR library](src/jsQR.LICENSE) and [Lucide icons](src/icons.svg) include their license notices.
 
 Original project material is proprietary. See [LICENSE](LICENSE). Commercial licensing: kontakt@hawebbyra.se.

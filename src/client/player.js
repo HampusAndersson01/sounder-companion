@@ -54,25 +54,28 @@ export function createPlayer({ showPanel }) {
     });
     return apiPromise;
   }
-  function setState(text, description) {
-    setLocalizedText('roundStatus', text);
+  function setState(title, description = '', state = '') {
+    $('play').dataset.state = state;
+    setLocalizedText('playTitle', title);
     setLocalizedText('playStatus', description);
   }
   function fail(message) {
     clearPlayer();
     setState(
-      'KAN INTE SPELA',
+      'Kunde inte spela upp ljud',
       hasTranslation(message) ? message : 'Klippet kunde inte startas.',
+      'error',
     );
     $('playerbox').hidden = true;
     $('playerConsent').hidden = false;
+    setLocalizedText('openPlayerLabel', 'Försök igen');
     $('openPlayer').disabled = false;
   }
 
   // Start loading the card and the API while the phone is being turned.
   function prefetchCard(url) {
     const cardId = url.split('/').pop();
-    cardPromise = fetch('/api/resolve?id=' + encodeURIComponent(cardId)).then(
+    const request = fetch('/api/resolve?id=' + encodeURIComponent(cardId)).then(
       (response) => {
         if (!response.ok)
           throw new Error(
@@ -81,21 +84,23 @@ export function createPlayer({ showPanel }) {
         return response.json();
       },
     );
-    cardPromise.catch(() => {});
-    loadYouTubeApi().catch(() => {});
+    cardPromise = request;
+    request.catch(() => {
+      if (cardPromise === request) cardPromise = null;
+    });
+    return request;
   }
   function loadCard(url) {
     stopPlayer();
     currentUrl = url;
     $('official').href = url;
     prefetchCard(url);
+    loadYouTubeApi().catch(() => {});
     showPanel('flipGate');
-    setLocalizedText('playTitle', 'Kortet är skannat');
-    setState('REDO ATT SPELA', 'Vänd mobilen med skärmen nedåt.');
   }
 
   async function preparePlayer(token) {
-    const data = await cardPromise;
+    const data = await (cardPromise ?? prefetchCard(currentUrl));
     await loadYouTubeApi();
     if (token !== playToken) return null;
     $('mount').innerHTML = '<div id="yt"></div>';
@@ -125,13 +130,16 @@ export function createPlayer({ showPanel }) {
             if (token !== playToken) return;
             const state = e.data;
             if (state === 1) {
-              setState('SPELAR', 'Ljudet spelas upp.');
+              setState('Spelar ljud');
               $('playerConsent').hidden = true;
             } else if (state === 2)
-              setState('PAUSAD', 'Vänd ned igen för att fortsätta.');
+              setState('Pausad');
             else if (state === 0)
-              setState('KLAR', 'Spela igen eller skanna nästa kort.');
-            else if (state === 3) setState('LADDAR', 'Ljudet laddas…');
+              setState(
+                'Uppspelningen är klar',
+                'Spela igen eller skanna nästa kort.',
+              );
+            else if (state === 3) setState('Laddar ljudet…');
           },
           onError: () => {
             clearTimeout(readyTimeout);
@@ -150,10 +158,12 @@ export function createPlayer({ showPanel }) {
     const token = playToken;
     const attempt = ++playAttempt;
     playbackRequested = true;
-    showPanel('play');
+    const playerButtonFocused = document.activeElement === $('openPlayer');
     $('playerbox').hidden = false;
     $('playerConsent').hidden = true;
-    setState('LADDAR LJUDET', 'Ljudet laddas…');
+    setState('Laddar ljudet…');
+    showPanel('play');
+    if (playerButtonFocused) $('playTitle').focus({ preventScroll: true });
     try {
       const readyPlayer = await (playerPromise ??= preparePlayer(token));
       const canPlay = () =>
@@ -173,9 +183,10 @@ export function createPlayer({ showPanel }) {
         try {
           state = readyPlayer.getPlayerState();
         } catch {}
-        if (state !== 1 && state !== 3) {
+        if (state === -1 || state === 5) {
           $('playerConsent').hidden = false;
-          setState('REDO ATT SPELA', 'Tryck för att starta ljudet.');
+          setLocalizedText('openPlayerLabel', 'Spela upp');
+          setState('Redo att spela');
         }
       }, 1500);
     } catch (err) {

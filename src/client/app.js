@@ -18,8 +18,8 @@ const readiness = createReadiness({
 });
 
 function showPanel(id) {
-  displayPanel(id);
   readiness.handlePanel(id);
+  displayPanel(id);
 }
 
 function openCard(url) {
@@ -29,8 +29,9 @@ function openCard(url) {
 
 function startScan() {
   player.stop();
+  const starting = scanner.start();
   showPanel('scan');
-  return scanner.start();
+  return starting;
 }
 
 function goHome() {
@@ -41,14 +42,22 @@ function goHome() {
 
 function manual() {
   scanner.stop();
+  clearLinkError();
   showPanel('manual');
-  setLocalizedText('manualStatus', '');
-  $('link').focus();
 }
 
+function clearLinkError() {
+  $('link').removeAttribute('aria-invalid');
+  setLocalizedText('manualStatus', '');
+}
+
+$('link').oninput = clearLinkError;
 $('start').onclick = startScan;
 $('next').onclick = startScan;
-$('retryCamera').onclick = startScan;
+$('retryCamera').onclick = () => {
+  startScan();
+  $('scanTitle').focus({ preventScroll: true });
+};
 $('back').onclick = goHome;
 $('cancelFlip').onclick = goHome;
 $('manualHome').onclick = manual;
@@ -61,11 +70,14 @@ $('linkForm').onsubmit = (e) => {
   e.preventDefault();
   const url = parseCardUrl($('link').value);
   if (url) openCard(url);
-  else
+  else {
+    $('link').setAttribute('aria-invalid', 'true');
+    $('link').focus();
     setLocalizedText(
       'manualStatus',
       'Ange en giltig länk från game.sounder.se.',
     );
+  }
 };
 window.addEventListener('pagehide', () => {
   readiness.stop();
