@@ -10,7 +10,7 @@ test('player controls use distinct scalable vector icons, not platform-dependent
     "#pause[data-playing='true']:after",
     "#replay:after",
     "#reveal:after",
-    "#reveal[aria-label^='Dölj']:after",
+    "#reveal[data-revealed='true']:after",
   ];
   const icons = selectors.map(selector => {
     const start = html.indexOf(selector + '{');
