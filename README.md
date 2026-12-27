@@ -1,6 +1,10 @@
 # Sounder Companion
 
-A mobile-first QR companion for Sounder. This repository contains the latest version of the original Sites prototype, packaged to run on a self-hosted Node.js server.
+An independent, mobile-first companion for Sounder game cards. Built to make repeated QR scanning during a game night simpler, with local camera and image decoding, manual link input, Swedish and English interfaces, and optional device-orientation interaction.
+
+**Live project:** https://sounder.nmless.xyz/
+
+The application runs on a lightweight self-hosted Node.js server and does not require user accounts.
 
 ## Run locally
 
@@ -39,6 +43,6 @@ The server adapter runs the Worker handler locally. The build packages the brows
 
 ## Third-party components and rights
 
-This independent project is not affiliated with Sounder. The repository contains no recordings or copyrighted music. Third-party services and fonts remain subject to their own terms and licenses. The bundled [jsQR library](src/jsQR.LICENSE) and [Lucide icons](src/icons.svg) include their license notices.
+This independent project is not affiliated with Sounder. The repository contains no recordings or copyrighted music. Third-party services and fonts remain subject to their own terms and licenses. The bundled [jsQR library notice](src/jsQR.LICENSE) is Apache License 2.0; [Lucide icons](src/icons.svg) carry their ISC notice. Fredoka and DM Sans are loaded through Google Fonts and remain subject to their own licenses.
 
 Original project material is proprietary. See [LICENSE](LICENSE). Commercial licensing: kontakt@hawebbyra.se.

@@ -6,4 +6,4 @@ This notice applies to original project material in this repository only to the 
 
 Access to the hosted demonstration does not grant rights to reuse its source code. Commercial licensing and other permissions: kontakt@hawebbyra.se.
 
-Third-party components remain subject to their own licenses, including jsQR (MIT) and the bundled Fredoka and DM Sans fonts (SIL Open Font License). See the respective notice files and README. This notice does not claim rights over Sounder, its name, its media, or other third-party materials.
+Third-party components remain subject to their own licenses, including jsQR (see the included Apache License 2.0 notice), Lucide icons (ISC), and the externally loaded Fredoka and DM Sans fonts (SIL Open Font License). See the respective notice files and README. This notice does not claim rights over Sounder, its name, its media, or other third-party materials.
