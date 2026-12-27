@@ -43,7 +43,7 @@ test('countdown provides a three second independent countdown, not media action'
  assert.equal(secondsRemaining(3000,5000),0);
  const helper=html.match(/<script id="sounder-flip-helper">([\s\S]*?)<\/script>/)[1];
  assert.doesNotMatch(helper,/fetch\(|playVideo|iframe|XMLHttpRequest/);
- assert.match(html,/id="flipDialog"[^>]*aria-labelledby="flipTitle"/);
- assert.match(html,/id="openFlip"[^>]*aria-haspopup="dialog"/);
+ assert.match(html,/id="flipPanel"[^>]*aria-labelledby="flipTitle"/);
+ assert.match(html,/id="enableFlip"/);
  assert.match(html,/DeviceOrientationEvent\.requestPermission/);
 });
