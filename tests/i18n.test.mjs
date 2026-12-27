@@ -43,7 +43,7 @@ test('mobile menu changes locale in place, persists selection, and escape closes
  const ui=html.match(/<script>\s*(const \$=id=>[\s\S]*?)\nlet stream=/)[1];
  const element=(data={})=>({dataset:data,attrs:{},hidden:false,textContent:'',setAttribute(k,v){this.attrs[k]=v;},replaceChildren(...args){this.children=args;},focus(){this.focused=true;},contains(){return false;}});
  const nodes={languageToggle:element(),languageOptions:element(),languageSwitch:element(),activeFlag:element(),pause:element({sourceText:'Pausa'}),reveal:element({sourceText:'Dölj videospelaren'})};
- nodes.languageOptions.hidden=true;for(const [id,node] of Object.entries(nodes))node.id=id;
+ nodes.openLegal=element();nodes.closeLegal=element();nodes.legalDialog=element();nodes.legalDialog.addEventListener=()=>{};nodes.languageOptions.hidden=true;for(const [id,node] of Object.entries(nodes))node.id=id;
  const sv=element({language:'sv'}),en=element({language:'en'});
  const home=element({i18n:'Skanna ett kort'}), flags={sv:{firstElementChild:{cloneNode:()=>({lang:'sv'})}},en:{firstElementChild:{cloneNode:()=>({lang:'en'})}}};
  const writes=[],events={};
