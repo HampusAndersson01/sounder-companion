@@ -1,5 +1,7 @@
+.git
+.openai
+node_modules
+dist
+.env*
 tests
 README.md
-package.json
-.git
-*.zip

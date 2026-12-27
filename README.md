@@ -1,71 +1,37 @@
 # Sounder Companion
 
-A small, mobile-first companion for the Sounder board game.
-
-**[Try the live demo](https://sounder.nmless.xyz/)**
-
-## The motivation
-
-During a game of Sounder, each new card involves finding the QR code, opening the linked site and starting its video. Repeating those steps interrupts the round, and the player interface can reveal information the players are trying to guess.
-
-I built this companion to make the card-scanning part of the game quicker and more consistent, while keeping playback under the control of Sounder's official player.
-
-## Features
-
-- Scan a card with your device camera, with flashlight support on compatible devices.
-- Decode QR codes from a saved image or paste a card link instead.
-- Validate links against the official Sounder card URL format before opening them.
-- Keep the interface free from answer metadata: the companion does not retrieve the answer or media.
-- Switch between English and Swedish on any screen using the top-right flag selector. The first supported browser language is selected by default, with Swedish as the fallback; your preference stays on your device.
-- In-device QR decoding, clear error messages, and no accounts, analytics or image uploads.
-- Open the official player in a new tab when ready; return to the companion for the next card.
-
-The companion is an independent, unofficial project. It does not host, retrieve, embed or control Sounder audio or video; the official player may display information and require a further interaction to start playback.
-
-## Architecture
-
-A static HTML, CSS and JavaScript application served by Nginx. Browser camera access and local QR decoding use the native BarcodeDetector API where available, with bundled jsQR as a fallback. Camera frames and selected images never leave the browser. Card links are validated locally; only an explicit click opens the official website. Language preference is the only persistent browser setting.
-
-The container is read-only, runs without additional capabilities or privileges, and includes a health endpoint and conservative resource limits. No backend, database, external scripts or API keys are needed.
+A mobile-first QR companion for Sounder. This repository contains the latest version of the original Sites prototype, packaged to run on a self-hosted Node.js server.
 
 ## Run locally
 
-These instructions are for authorized installations. Requires Node.js for the tests. For local development, Python provides a convenient static server.
+Requires Node.js 22 or later. No npm dependencies or API keys are required.
 
 ```sh
+npm run build
 npm test
-python3 -m http.server 8080 -d public
+npm start
 ```
 
-Open http://localhost:8080. Camera access requires HTTPS or a trusted local origin, and browser camera permission.
+Open http://localhost:8080. Camera access requires HTTPS or localhost and permission from the browser.
 
-Optional browser smoke tests use Playwright and Chromium:
-
-```sh
-npm install --no-save playwright
-npx playwright install chromium
-node tests/browser.cjs
-```
-
-## Deploy
-
-For authorized deployments, build using Docker Compose:
+## Deploy with Docker Compose
 
 ```sh
 SOUNDER_PORT=8080 docker compose up -d --build
 ```
 
-By default, the service binds to loopback. Set `SOUNDER_BIND_IP` and `SOUNDER_PORT` explicitly when exposing it through an HTTPS reverse proxy or tunnel. Port 0 allows Docker to select an available port for an initial local test. For a permanent route, reserve a stable port and configure the proxy to forward to that address. Verify `/healthz` and the public HTTPS entry point after deployment.
+The container listens on port 8080, runs as a non-root user, and has a read-only filesystem. The `/healthz` endpoint checks server availability. The application stores no server-side data.
 
-Coolify can deploy the Compose file from this repository. For installations without repository access, `compose.inline.yaml` contains an equivalent compressed bundle of the static assets and Nginx configuration. Rebuild that bundle whenever public assets change. When releasing frontend changes, bump the shared asset version query in the HTML entry points and module imports to invalidate cached responses.
+For Coolify, select Docker Compose as the build pack, set the base directory to `/` and the Compose file to `/compose.yaml`. Set `SOUNDER_PORT` to the host port reserved for the existing tunnel and preserve its `SOUNDER_BIND_IP` configuration. The public endpoint should use HTTPS. No persistent volume is required.
 
-## Third-party notices
+The server adapter runs the original Worker handler locally. The source HTML, QR library and Worker files are in `src/`. Generated files go in `dist/` and are built inside the container.
 
-- jsQR, MIT license: [public/jsQR.LICENSE](public/jsQR.LICENSE).
-- Fredoka and DM Sans, SIL Open Font License: [Fredoka](public/fonts/LICENSE-Fredoka.txt) and [DM Sans](public/fonts/LICENSE-DMSans.txt).
+## Verification
 
-No Sounder recordings, external player code or copyrighted music are included. Sounder is the property of its respective rights holders. Third-party licenses apply to their respective components. 
+`npm test` builds the source, starts a local server and checks its HTTP routes, static assets and health endpoint. It does not access external media or require a physical camera.
 
-## License
+## Third-party components and rights
 
-Original project material is proprietary (all rights reserved). See [LICENSE](LICENSE). For commercial licensing or other permissions, contact kontakt@hawebbyra.se. Third-party licenses remain unchanged.
+This independent project is not affiliated with Sounder. The repository contains no recordings or copyrighted music. Third-party services and fonts remain subject to their own terms and licenses. The bundled jsQR library is covered by [its license notice](src/jsQR.LICENSE).
+
+Original project material is proprietary. See [LICENSE](LICENSE). Commercial licensing: kontakt@hawebbyra.se.
