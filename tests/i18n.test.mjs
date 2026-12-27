@@ -1,0 +1,65 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
+const html=readFileSync(new URL('../src/index.html',import.meta.url),'utf8');
+
+function i18n() {
+ const script=html.match(/<script id="sounder-i18n">([\s\S]*?)<\/script>/);
+ assert.ok(script,'isolated locale helper must exist');
+ return runInNewContext(script[1]+'\nSounderI18n;');
+}
+test('device locale chooses first supported language, saved override wins',()=>{
+ const { chooseLanguage }=i18n();
+ assert.equal(chooseLanguage(null,['sv-SE','en-US']),'sv');
+ assert.equal(chooseLanguage(null,['en-GB','sv-SE']),'en');
+ assert.equal(chooseLanguage(null,['de-DE','sv-FI']),'sv');
+ assert.equal(chooseLanguage(null,['fr-FR']),'en');
+ assert.equal(chooseLanguage('sv',['en-US']),'sv');
+ assert.equal(chooseLanguage('en',['sv-SE']),'en');
+ assert.equal(chooseLanguage('invalid',['sv']),'sv');
+});
+test('all marked labels translate and important UI states work independently of locale',()=>{
+ const { translate }=i18n();
+ const keys=[...html.matchAll(/data-i18n(?:-aria)?="([^"]+)"/g)].map(m=>m[1]);
+ assert.ok(keys.length>=30);
+ for(const key of keys){assert.equal(translate(key,'sv'),key);assert.notEqual(translate(key,'en'),key,'Missing English: '+key);}
+ for(const key of ['Kameran kunde inte starta. Tillåt kamera eller välj en bild / länk.','Det är inte en Sounder-länk. Prova ett annat kort.','Pausad','Spelar ljud','Klar','Dölj videospelaren','Skapat av Hampus Andersson']){
+ assert.notEqual(translate(key,'en'),key,'Missing English: '+key);}
+ assert.match(html,/dataset\.sourceText/);
+ assert.match(html,/data-revealed='true'/);
+});
+test('flag menu and credit are accessible and no remote flag assets are required',()=>{
+ assert.match(html,/id="languageToggle"[^>]*aria-expanded="false"[^>]*aria-controls="languageOptions"/);
+ assert.match(html,/id="languageOptions"[^>]*hidden/);
+ assert.match(html,/data-language="sv"/);
+ assert.match(html,/data-language="en"/);
+ assert.match(html,/href="https:\/\/hampusandersson\.dev\/?"/);
+ assert.match(html,/data-i18n="Skapat av Hampus Andersson"/);
+});
+
+test('mobile menu changes locale in place, persists selection, and escape closes it',()=>{
+ const helper=html.match(/<script id="sounder-i18n">([\s\S]*?)<\/script>/)[1];
+ const ui=html.match(/<script>\s*(const \$=id=>[\s\S]*?)\nlet stream=/)[1];
+ const element=(data={})=>({dataset:data,attrs:{},hidden:false,textContent:'',setAttribute(k,v){this.attrs[k]=v;},replaceChildren(...args){this.children=args;},focus(){this.focused=true;},contains(){return false;}});
+ const nodes={languageToggle:element(),languageOptions:element(),languageSwitch:element(),activeFlag:element(),pause:element({sourceText:'Pausa'}),reveal:element({sourceText:'Dölj videospelaren'})};
+ nodes.languageOptions.hidden=true;for(const [id,node] of Object.entries(nodes))node.id=id;
+ const sv=element({language:'sv'}),en=element({language:'en'});
+ const home=element({i18n:'Skanna ett kort'}), flags={sv:{firstElementChild:{cloneNode:()=>({lang:'sv'})}},en:{firstElementChild:{cloneNode:()=>({lang:'en'})}}};
+ const writes=[],events={};
+ const document={documentElement:{},getElementById:id=>nodes[id],querySelectorAll:sel=>({'[data-i18n]':[home],'[data-i18n-aria]':[],'[data-source-text]':[nodes.pause,nodes.reveal],'[data-language]':[sv,en]})[sel]||[],querySelector:sel=>flags[sel.includes('"sv"')?'sv':'en'],addEventListener:(name,fn)=>events[name]=fn};
+ const ctx={document,navigator:{languages:['sv-SE']},localStorage:{getItem:()=>null,setItem:(...args)=>writes.push(args)}};
+ runInNewContext(helper+'\n'+ui,ctx);
+ assert.equal(document.documentElement.lang,'sv');
+ assert.equal(home.textContent,'Skanna ett kort');
+ nodes.languageToggle.onclick(); assert.equal(nodes.languageOptions.hidden,false);
+ en.onclick();
+ assert.equal(document.documentElement.lang,'en');
+ assert.equal(home.textContent,'Scan a card');
+ assert.equal(nodes.pause.textContent,'Pause');
+ assert.equal(nodes.reveal.attrs['aria-label'],'Hide video player');
+ assert.equal(writes[0][0],'sounder-language');assert.equal(writes[0][1],'en');
+ assert.equal(nodes.languageOptions.hidden,true);assert.equal(nodes.languageToggle.focused,true);
+ nodes.languageToggle.onclick();events.keydown({key:'Escape',preventDefault(){}});
+ assert.equal(nodes.languageOptions.hidden,true);
+});
