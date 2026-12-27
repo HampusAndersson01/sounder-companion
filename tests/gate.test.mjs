@@ -17,11 +17,17 @@ async function setup(t, orientationEvent) {
         dataset: {},
         attrs: {},
         hidden: true,
+        textContent: '',
         setAttribute(key, value) {
           this.attrs[key] = value;
         },
+        removeAttribute(key) {
+          delete this.attrs[key];
+        },
         addEventListener() {},
         replaceChildren() {},
+        focus() {},
+        querySelector: () => ({ focus() {} }),
         classList: {
           toggle(_, active) {
             if (active) activePanel = id;
@@ -56,6 +62,7 @@ async function setup(t, orientationEvent) {
       removeEventListener: (name, fn) => {
         if (listeners.get(name) === fn) listeners.delete(name);
       },
+      scrollTo() {},
     },
     YT: {
       Player: class {
@@ -192,7 +199,7 @@ test('each registered inversion starts playback, including after a pause or a ne
   app.sample(179, 100);
   app.sample(179, 299);
   await app.flush();
-  assert.deepEqual(app.calls, []);
+  assert.deepEqual(app.calls, ['prepare']);
   app.sample(179, 300);
   await app.flush();
   assert.deepEqual(app.calls, ['prepare']);

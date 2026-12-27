@@ -72,7 +72,6 @@ export function createPlayer({ showPanel }) {
     $('openPlayer').disabled = false;
   }
 
-  // Start loading the card and the API while the phone is being turned.
   function prefetchCard(url) {
     const cardId = url.split('/').pop();
     const request = fetch('/api/resolve?id=' + encodeURIComponent(cardId)).then(
@@ -90,12 +89,29 @@ export function createPlayer({ showPanel }) {
     });
     return request;
   }
+  // Create the player while the phone is still being turned, so the only
+  // work left on face-down is playVideo().
+  function warmPlayer() {
+    if (!currentUrl || playerPromise) return;
+    const token = playToken;
+    const pending = preparePlayer(token);
+    playerPromise = pending;
+    const discard = () => {
+      if (playerPromise !== pending) return;
+      playerPromise = null;
+      clearPlayer();
+    };
+    pending.then((readyPlayer) => {
+      if (!readyPlayer) discard();
+    }, discard);
+  }
   function loadCard(url) {
     stopPlayer();
     currentUrl = url;
     $('official').href = url;
     prefetchCard(url);
     loadYouTubeApi().catch(() => {});
+    warmPlayer();
     showPanel('flipGate');
   }
 
