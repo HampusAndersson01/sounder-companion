@@ -14,7 +14,7 @@ test('third-party player is always visible with native controls and user-control
  assert.doesNotMatch(prepare,/fetch\(|new YT\.Player|loadYT\(/);
 });
 test('orientation and countdown are inline and never trigger player or media actions',()=>{
- assert.match(html,/id="flipPanel"[^>]*aria-labelledby="flipTitle"/);
+ assert.match(html,/id="flipGate" class="panel"/);
  assert.doesNotMatch(html,/id="flipDialog"|showModal\(\).*flip/);
  const ui=html.match(/<script id="sounder-flip-ui">([\s\S]*?)<\/script>/)[1];
  assert.doesNotMatch(ui,/fetch\(|showPlayer\(|playVideo|new YT\.Player|iframe/);
